@@ -21,7 +21,7 @@ dat wel een vindbare plek nodig heeft. Daarvoor bieden we onderdak.
 
 | Initiatief                                  | Beheerd door   | Bron                                                                                       | Meldpunt                                                                                                                           | Licentie |
 | ------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| [MijnServices](/initiatieven/mijn-services) | VNG Realisatie | [mijn-services-documentatie](https://github.com/VNG-Realisatie/mijn-services-documentatie) | [Issue](https://github.com/VNG-Realisatie/mijn-services-documentatie/issues/new) · [mail](mailto:standaarden.ondersteuning@vng.nl) | EUPL 1.2 |
+| [MijnServices](/initiatieven/mijn-services) | VNG Realisatie | [mijn-services-documentatie](https://github.com/VNG-Realisatie/mijn-services-documentatie) | [Issue](https://github.com/VNG-Realisatie/mijn-services-documentatie/issues/new) · [mail](mailto:dienstverlening@vng.nl) | EUPL 1.2 |
 
 ## Zoek jij ook een plek?
 
