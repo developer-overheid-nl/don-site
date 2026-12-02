@@ -13,7 +13,7 @@ tags:
   - security-by-design
 ---
 
-# PHP2Shell onder de motorkap: hoe een geheugentekort een shell werd
+# PHP2Shell onder de motorkap: hoe een geheugentekort tot een shell leidde
 
 ![PHP-logo met een shell-illustratie voor PHP2Shell](./img/php2shell-shell.png)
 _Afbeelding:
