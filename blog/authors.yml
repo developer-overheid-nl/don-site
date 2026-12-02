@@ -260,9 +260,16 @@ hidde-de-vries:
 esmeralda-tijhoff:
   name: Esmeralda Tijhoff
   title: Product Owner GovNL CMS en OSPO - DICTU
+  image_url: /img/authors/esmeralda-tijhoff.webp
   page: true
+  socials:
+    linkedin: esmeralda-tijhoff-braad
 
 nick-wiegers:
   name: Nick Wiegers
   title: Senior PHP developer Achilles - DICTU
+  image_url: /img/authors/nick-wiegers.webp
   page: true
+  socials:
+    linkedin: nick-wiegers
+    github: nickwiegers01
