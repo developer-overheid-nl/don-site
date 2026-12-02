@@ -11,9 +11,10 @@ tags:
   - infrastructuur
   - php
   - security-by-design
+draft: true
 ---
 
-# PHP2Shell onder de motorkap: hoe DICTU de PHP-crisis aanpakte en weer online kwam
+# PHP2Shell onder de motorkap: hoe DICTU deze PHP-crisis aanpakte
 
 ![PHP-logo met een shell-illustratie voor PHP2Shell](./img/php2shell-shell.png)
 _Afbeelding:
