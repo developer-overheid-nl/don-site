@@ -4,6 +4,7 @@ description:
   Tijhoff en Nick Wiegers van DICTU duiken in de techniek erachter en laten
   zien wat je nu moet doen."
 authors: [esmeralda-tijhoff, nick-wiegers]
+image: ./img/php2shell-shell.png
 tags:
   - informatiebeveiliging
   - open-source
@@ -13,6 +14,11 @@ tags:
 ---
 
 # PHP2Shell onder de motorkap: hoe een geheugentekort een shell werd
+
+![PHP-logo met een shell-illustratie voor PHP2Shell](./img/php2shell-shell.png)
+_Afbeelding:
+[Malwarebytes Labs](https://www.malwarebytes.com/nl/blog/bugs/2026/10/php2shell-why-websites-are-going-offline-for-emergency-security-updates),
+uit "PHP2Shell: Waarom veel websites offline moesten gaan"._
 
 _Bij het onderzoek en fact-check voor dit artikel hebben de auteurs assistentie
 gekregen van AI._
