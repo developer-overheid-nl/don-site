@@ -256,3 +256,13 @@ hidde-de-vries:
       mastodon: https://front-end.social/@hdv
       linkedin: https://linkedin.com/in/hiddedevries
       bluesky: hidde.blog
+
+esmeralda-tijhoff:
+  name: Esmeralda Tijhoff
+  title: Product Owner GovNL CMS en OSPO - DICTU
+  page: true
+
+nick-wiegers:
+  name: Nick Wiegers
+  title: Senior PHP developer Achilles - DICTU
+  page: true
