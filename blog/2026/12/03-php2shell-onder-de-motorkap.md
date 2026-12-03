@@ -16,20 +16,21 @@ tags:
 # PHP2Shell: hoe DICTU deze PHP-crisis aanpakte plus een technische deepdive
 
 ![PHP-logo met een shell-illustratie voor PHP2Shell](./img/php2shell-shell.png)
-_Afbeelding:
-[Malwarebytes Labs](https://www.malwarebytes.com/nl/blog/bugs/2026/10/php2shell-why-websites-are-going-offline-for-emergency-security-updates),
-uit "PHP2Shell: Waarom veel websites offline moesten gaan"._
+_Afbeelding: bewerking van het
+[PHP-logo](https://www.php.net/download-logos.php) door Colin Viebrock,
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.nl). De
+bewerking valt onder dezelfde licentie._
 
-_Bij het onderzoek en fact-check voor dit artikel hebben de auteurs assistentie
-gekregen van AI._
+> _Bij het onderzoek en fact-check voor dit artikel hebben de auteurs
+> assistentie gekregen van AI._
 
-De PHP-crisis had ook een grote impact bij DICTU, onderdeel van het ministerie
-van Economische Zaken en Klimaat. Nick Wiegers, senior PHP developer van het
-zakenvolgsysteem Achilles, duikt in de techniek achter PHP2Shell. Dat doet hij
-samen met Esmeralda Tijhoff, product owner voor GovNL CMS, de generieke
-basiswebsite voor rijksoverheden, en het Generieke Intranet GIDD. Beide zijn
-gebouwd in Drupal, een open source PHP CMS. Sinds 1 december is Esmeralda OSPO
-bij DICTU.
+De PHP-crisis had ook een grote impact bij [DICTU](https://www.dictu.nl/),
+onderdeel van het ministerie van Economische Zaken en Klimaat. Nick Wiegers,
+senior PHP developer van het zakenvolgsysteem Achilles, duikt in de techniek
+achter PHP2Shell. Dat doet hij samen met Esmeralda Tijhoff, product owner voor
+GovNL CMS, de generieke basiswebsite voor rijksoverheden, en het Generieke
+Intranet GIDD. Beide zijn gebouwd in [Drupal](https://www.drupal.org/), een open
+source PHP CMS. Sinds 1 december is Esmeralda OSPO bij DICTU.
 
 <!-- truncate -->
 
@@ -43,8 +44,10 @@ afnemers verder te helpen en drempels weg te nemen, en op dat moment ben je zelf
 degene die hun werk stillegt. Medewerkers bij onze afnemers konden niet meer
 verder, en burgers die informatie zochten, kwamen bij een site die er niet meer
 was." Dankzij het goede lifecycle management van het team konden de
-Drupal-projecten dezelfde avond weer online met de nieuwe PHP-update van de PHP
-Foundation.
+Drupal-projecten dezelfde avond weer online met de
+[nieuwe PHP-update van de PHP Foundation](https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/).
+
+### Achilles ging op zwart
 
 Ook Achilles, een grote PHP-applicatie voor ambassadeurs wereldwijd, ging
 tijdelijk op zwart. Achilles wordt door de ambassades gebruikt om de handel met
@@ -58,8 +61,9 @@ besloten Achilles offline te zetten."
 
 Een applicatie volledig offline halen is een ingrijpende beslissing, en niet een
 beslissing die zomaar wordt gemaakt. Het team voelde de druk om snel weer live
-te gaan. "Daarbij stond de website van PHP centraal en continu op verversen (F5)
-om als eerste het nieuwste nieuws te ontvangen en er als de kippen bij te zijn."
+te gaan. "Daarbij stond de [website van PHP](https://www.php.net/) centraal en
+continu op verversen (F5) om als eerste het nieuwste nieuws te ontvangen en er
+als de kippen bij te zijn."
 
 De PHP Foundation had de release gepland voor 16:00 Nederlandse tijd. Nick:
 "Omstreeks 15:45 kwam het bericht dat er een nieuwe versie was vrijgegeven. Dit
@@ -69,9 +73,10 @@ om 16:00."
 
 In de dagen die volgden werden meer kwetsbaarheden bekend die een soortgelijke
 oorzaak hebben. Esmeralda en Nick duiken in de techniek achter de kwetsbaarheden
-en analyseren wat er misging in de engine van PHP. Omdat PHP open source is, kun
-je precies nagaan wat er in de engine misging. Zij zien een nieuwe generatie
-bugs opstaan waar je snel maatregelen tegen kunt, en moet, nemen.
+en analyseren wat er misging in de engine van PHP. Omdat
+[PHP open source is](https://github.com/php/php-src), kun je precies nagaan wat
+er in de engine misging. Zij zien een nieuwe generatie bugs opstaan waar je snel
+maatregelen tegen kunt, en moet, nemen.
 
 ## Waarom dit type kwetsbaarheden ook andere codebases bedreigt
 
@@ -81,19 +86,54 @@ maakt state zichtbaar of breekt die af, doet daarna iets wat kan mislukken, en
 rondt pas daarna af. Een fatale fout in die middelste stap slaat het afronden
 over, en wie de state later leest, gaat ervan uit dat die klopt.
 
+### Fase 1: state zichtbaar maken of afbreken
+
+De code past gedeelde state aan voordat het werk klaar is. Bij CVE-2026-109618
+hoogt PHP de tellers van een hashtabel op voordat het nieuwe element een sleutel
+heeft. Vanaf dat moment telt de tabel een element mee dat nog niet bestaat. Het
+kan ook andersom: state wordt al afgebroken of vrijgegeven, terwijl er elders
+nog een verwijzing naar bestaat.
+
+### Fase 2: iets doen wat kan mislukken
+
+Daarna volgt een stap die kan mislukken, zoals een geheugenaanvraag. In PHP was
+dat het kritieke punt. Liep een aanvraag tegen `memory_limit` aan, dan sprong de
+engine weg en kwam de onderbroken functie nooit meer terug. Een aanvaller kon
+dat moment van buitenaf sturen.
+
+### Fase 3: afronden
+
+Pas daarna maakt de code haar werk af: de sleutel en waarde invullen, of globale
+state terugzetten. Wordt deze stap overgeslagen, dan blijft de state uit fase 1
+half af achter. Wie die later leest, zoals de shutdown van het request of een
+volgend request in dezelfde worker, gaat ervan uit dat ze klopt.
+
+### Niet alleen in PHP
+
 En dat kan in elke codebase gebeuren, niet alleen in C. Een teller die al is
 opgehoogd, een record dat al in de cache staat, een databasevlag die al op
 "bezig" staat of een statische variabele in een proces dat lang draait: het
 mechanisme is steeds hetzelfde. PHP-applicaties met een worker-model, zoals
-onder FrankenPHP of RoadRunner, hebben precies deze vraag over state tussen
-requests. Bij een code review helpt het om bij zulke code twee dingen na te
-gaan. Kan deze stap halverwege worden onderbroken, en wie leest de state als dat
-gebeurt?
+onder [FrankenPHP](https://frankenphp.dev/) of
+[RoadRunner](https://roadrunner.dev/), hebben precies deze vraag over state
+tussen requests. Bij een code review helpt het om bij zulke code twee dingen na
+te gaan. Kan deze stap halverwege worden onderbroken, en wie leest de state als
+dat gebeurt?
 
-De fix in de PHP-update wijst ook een richting. Laat mislukken een uitkomst zijn
-die de code kan afhandelen, in plaats van weg te springen. Rond eerst af en maak
-het resultaat daarna pas zichtbaar. Zet gedeelde state terug op vaste momenten
-aan het begin en eind van elk request, hoe dat ook is afgelopen.
+Ook op engine-niveau is dit niet PHP-eigen. Dat een interpreter die in C is
+geschreven bij een fatale fout zijn uitweg zoekt met `setjmp()` en `longjmp()`,
+is een gevolg van C zelf, dat geen exceptions kent. **Lua** lost zijn errors
+bijvoorbeeld op met precies hetzelfde mechanisme (`luaD_throw()`), en **Ruby's**
+`rb_protect` leunt op hetzelfde principe van non-local exits. Bij runtimes met
+automatisch geheugenbeheer is de kans op dit patroon kleiner, maar nog steeds
+niet nul: ook daar kan een fatale fout, zoals een geheugentekort, het mechanisme
+om op te ruimen in gevaar brengen op de plekken waar de runtime zelf in de
+problemen zit. Dit type bug wordt dus veroorzaakt door dit patroon.
+
+De fix in de PHP-update wijst ook in die richting. Laat een `delayed error` een
+uitkomst zijn die de code kan afhandelen, in plaats van weg te springen. Rond
+eerst af en maak het resultaat daarna pas zichtbaar. Zet gedeelde state terug op
+vaste momenten aan het begin en eind van elk request, hoe dat ook is afgelopen.
 
 Vraag jezelf bij jouw projecten af: kan deze stap halverwege worden onderbroken,
 en wie leest de state als dat gebeurt?
@@ -101,10 +141,13 @@ en wie leest de state als dat gebeurt?
 ## Het technische verhaal achter de kwetsbaarheden
 
 PHP2Shell is de verzamelnaam voor twee kritieke lekken waarmee een aanvaller
-zonder in te loggen code op een server kon uitvoeren: CVE-2026-109618 en
-CVE-2026-109619. Calif is het securitybedrijf dat de lekken samen met
-onderzoekers van Wiz en OpenAI vond en bij PHP meldde. Het bedrijf meldde dat
-het zonder in te loggen code kon uitvoeren op onder meer WordPress, Drupal,
+zonder in te loggen code op een server kon uitvoeren:
+[CVE-2026-109618](https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w)
+en
+[CVE-2026-109619](https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp).
+[Calif](https://calif.io/php2shell) is het securitybedrijf dat de lekken samen
+met onderzoekers van Wiz en OpenAI vond en bij PHP meldde. Het bedrijf meldde
+dat het zonder in te loggen code kon uitvoeren op onder meer WordPress, Drupal,
 Joomla, MediaWiki, Magento en Nextcloud. Het lek zit onder de applicatie, dus
 een loginformulier of autorisatiecontrole in je eigen code houdt het niet tegen.
 De enige bescherming was offline halen en zo snel mogelijk updaten.
@@ -117,6 +160,8 @@ volgend request in hetzelfde proces als geldig behandeld. Wie precies kon
 bepalen waar het geheugen opraakte, kon zo code uitvoeren op de server, voordat
 de applicatie ook maar één regel had gedraaid.
 
+![Hoe PHP2Shell tot code-uitvoering leidt: een aanvaller stuurt een request met een payload, het geheugen loopt vol, PHP springt midden in een functie terug naar een herstelpunt, de opruimcode wordt overgeslagen zodat de payload blijft staan, en PHP of een volgend request leest de achtergebleven data als geldig en voert de payload als code uit. Dit gebeurt allemaal voordat de applicatie één regel draait](./img/php2shell-overzicht.svg)
+
 ### Een geheugentekort is geen gewone fout
 
 PHP is geschreven in C, en C kent geen exceptions. Om bij een fatale fout toch
@@ -127,8 +172,11 @@ slaat alles over wat ertussen op de C-stack stond. Een `finally` of een
 destructor is er niet, dus de onderbroken functie krijgt geen kans om haar werk
 af te maken of terug te draaien.
 
-Tot en met PHP 8.4.26 liep elke overschrijding van `memory_limit` via die route.
-In `Zend/zend_alloc.c` ziet dat er, iets ingekort, zo uit:
+Tot en met PHP 8.4.26 liep elke overschrijding van
+[`memory_limit`](https://www.php.net/manual/en/ini.core.php#ini.memory-limit)
+via die route. In
+[`Zend/zend_alloc.c`](https://github.com/php/php-src/blob/php-8.4.26/Zend/zend_alloc.c)
+ziet dat er, iets ingekort, zo uit:
 
 ```c
 static ZEND_COLD ZEND_NORETURN void zend_mm_safe_error(zend_mm_heap *heap,
@@ -150,10 +198,11 @@ sprong, en die vertrok vanuit `emalloc()`, midden in de functie die om geheugen
 vroeg. Welke functie dat was, hing af van het moment waarop de limiet werd
 bereikt, en dat moment bleek een aanvaller van buitenaf te kunnen sturen.
 
-Voor elk van de twee lekken publiceerde het PHP-securityteam een security
-advisory op GitHub: de officiële beschrijving van de kwetsbaarheid, met de
-getroffen versies, de fix en tijdelijke maatregelen. In de rest van dit artikel
-heet dat kortweg de advisory.
+Voor elk van de twee lekken publiceerde het PHP-securityteam een
+[security advisory op GitHub](https://github.com/php/php-src/security/advisories):
+de officiële beschrijving van de kwetsbaarheid, met de getroffen versies, de fix
+en tijdelijke maatregelen. In de rest van dit artikel heet dat kortweg de
+advisory.
 
 Volgens de security advisory van PHP is geheugen van een request soms al
 bereikbaar voordat het volledig is geïnitialiseerd. Mislukt op dat moment een
@@ -165,7 +214,8 @@ achter. De shutdown van het request leest het later dus toch uit.
 Bij CVE-2026-109618 is dat ook goed te zien. Verwerkt PHP een
 multipart/form-data-request, dan bouwt het arrays voor de formuliervelden en
 voor de metadata van uploads. Elke nieuwe sleutel gaat via
-`_zend_hash_str_add_or_update_i()` in `Zend/zend_hash.c`:
+`_zend_hash_str_add_or_update_i()` in
+[`Zend/zend_hash.c`](https://github.com/php/php-src/blob/php-8.4.26/Zend/zend_hash.c):
 
 ```c
 add_to_hash:
@@ -213,17 +263,20 @@ overslaat. Daarvoor is geen geheugentekort nodig: een parse error, een mislukte
 draait later in dezelfde worker, nog voordat het nieuwe request normaal is
 opgestart, en gebruikt de oude state.
 
-De belangrijkste producent zat in session upload progress, waarmee PHP de
-voortgang van een upload in de sessie bijhoudt. Tot de releases van november
-stond die functie standaard aan. Ze draait terwijl de body wordt geparst. Aan
-het begin van een bestandsupload start de callback
-`php_session_rfc1867_callback()` in `ext/session/session.c` alvast de sessie en
-zet de sessie-id in `PS(id)`. Opgeruimd wordt er pas aan het eind van de
-multipart-body. Treedt daartussen een fatale fout op, dan blijft `PS(id)`
-verwijzen naar geheugen van een request dat al is afgelopen. Wiz liet zien dat
-een volgend request die oude pointer als string kan uitlezen en de inhoud in een
-sessiecookie terugstuurt. Zo lekt geheugen van andere requests naar buiten, en
-daarmee de adresinformatie die een aanvaller nodig heeft om ASLR te omzeilen.
+De belangrijkste producent zat in
+[session upload progress](https://www.php.net/manual/en/session.upload-progress.php),
+waarmee PHP de voortgang van een upload in de sessie bijhoudt. Tot de releases
+van november stond die functie standaard aan. Ze draait terwijl de body wordt
+geparst. Aan het begin van een bestandsupload start de callback
+`php_session_rfc1867_callback()` in
+[`ext/session/session.c`](https://github.com/php/php-src/blob/php-8.4.26/ext/session/session.c)
+alvast de sessie en zet de sessie-id in `PS(id)`. Opgeruimd wordt er pas aan het
+eind van de multipart-body. Treedt daartussen een fatale fout op, dan blijft
+`PS(id)` verwijzen naar geheugen van een request dat al is afgelopen. Wiz liet
+zien dat een volgend request die oude pointer als string kan uitlezen en de
+inhoud in een sessiecookie terugstuurt. Zo lekt geheugen van andere requests
+naar buiten, en daarmee de adresinformatie die een aanvaller nodig heeft om ASLR
+te omzeilen.
 
 Ook de consumenten zitten op plekken waar weinig ontwikkelaars aan denken. Onder
 `mod_php` worden `php_value` en `php_flag` uit `.htaccess` of de
@@ -253,13 +306,15 @@ gestart.
 ## De oplossing voor geheugenproblemen
 
 Na de update loopt een geheugentekort niet meer via `longjmp()`. De advisory
-beschrijft twee grenzen: een uitgestelde, nette soft OOM op het eerstvolgende
+beschrijft twee grenzen: een delayed, nette soft OOM op het eerstvolgende
 veilige punt in de virtuele machine, en een directe hard OOM bij een tweede,
 hogere grens.
 
-In `zend_alloc.c` van PHP 8.4.27 komt de controle uit bij
-`zend_mm_check_limit()`. Gaat een aanvraag over de gewone limiet, dan legt de
-allocator de fout vast in `EG(delayed_oom)` en levert het geheugen toch:
+In
+[`zend_alloc.c` van PHP 8.4.27](https://github.com/php/php-src/blob/php-8.4.27/Zend/zend_alloc.c)
+komt de controle uit bij `zend_mm_check_limit()`. Gaat een aanvraag over de
+gewone limiet, dan legt de allocator de fout vast in `EG(delayed_oom)` en levert
+het geheugen toch:
 
 ```c
 /* Is the soft limit exceeded or going to be exceeded? */
@@ -316,46 +371,57 @@ af waar dat patroon ook voorkomt. Daardoor kwamen snel na de update nieuwe
 kwetsbaarheden naar boven.
 
 Twee dagen na de noodreleases meldde PHP een derde manier om code uit te voeren,
-CVE-2026-115560. Die werkt alleen in een ongebruikelijke configuratie. Een
-applicatie zet `session.serialize_handler` op `php_binary` of `php_serialize`,
-zet die met `ini_set()` vóór `session_start()` terug naar `php`, en heeft
-session upload progress aan. PHP vond die combinatie zeldzaam genoeg om de fix
-mee te nemen in de gewone releasecyclus. Tot dan was het advies hetzelfde als
-bij CVE-2026-109619: zet upload progress uit.
+[CVE-2026-115560](https://github.com/php/php-src/security/advisories/GHSA-658j-r8rw-q6mx).
+Die werkt alleen in een ongebruikelijke configuratie. Een applicatie zet
+`session.serialize_handler` op `php_binary` of `php_serialize`, zet die met
+`ini_set()` vóór `session_start()` terug naar `php`, en heeft session upload
+progress aan. PHP vond die combinatie zeldzaam genoeg om de fix mee te nemen in
+de gewone releasecyclus. Tot dan was het advies hetzelfde als bij
+CVE-2026-109619: zet upload progress uit.
 
 Die gewone release kwam op 19 november: PHP 8.2.36, 8.3.37, 8.4.28 en 8.5.13, en
 het nieuwe PHP 8.6.0 met dezelfde fixes. Er zitten zeventien kwetsbaarheden in,
 waarvan zeven kritiek, opnieuw met een CVSS 4.0-score van 9.2. Lang niet alle
-hebben met PHP2Shell te maken. Zo is er ook request smuggling in PHP-FPM, als de
-webserver FastCGI-verbindingen hergebruikt en de applicatie de request body niet
-uitleest.
+hebben met PHP2Shell te maken. Zo is er ook
+[request smuggling in PHP-FPM](https://github.com/php/php-src/security/advisories/GHSA-qc49-hpvq-g2w6),
+als de webserver FastCGI-verbindingen hergebruikt en de applicatie de request
+body niet uitleest.
 
-Een aantal volgt wel hetzelfde patroon als in oktober. De changelog van 8.4.28
-noemt een use-after-free na een onderbroken shutdown van de sessie,
-CVE-2026-129481, veroorzaakt door een fatale fout in een callback tijdens het
-opruimen. Bij CVE-2026-126714 kan een half overschreven sessiebestand tot
-code-uitvoering leiden. CVE-2026-129496 is een use-after-free in de
-tijdzonecache: waarschuwingen bij het opstarten die naar een logbestand gaan,
-laten een vrijgegeven cache achter die het eerste request weer leest. Alleen in
-PHP 8.5 zitten nog twee lekken in de engine zelf, CVE-2026-129182 en
-CVE-2026-129474, waarbij de backtrace van een fatale fout oude gegevens meeneemt
-naar het volgende request. Bij de tweede gaat het om de argumenten van
-`__call()` of `__callStatic()`.
+Een aantal volgt wel hetzelfde patroon als in oktober. De
+[changelog van 8.4.28](https://www.php.net/ChangeLog-8.php#8.4.28) noemt een
+use-after-free na een onderbroken shutdown van de sessie,
+[CVE-2026-129481](https://github.com/php/php-src/security/advisories/GHSA-g3vh-838c-65v7),
+veroorzaakt door een fatale fout in een callback tijdens het opruimen. Bij
+[CVE-2026-126714](https://github.com/php/php-src/security/advisories/GHSA-fm2m-fjf5-v3cp)
+kan een half overschreven sessiebestand tot code-uitvoering leiden.
+[CVE-2026-129496](https://github.com/php/php-src/security/advisories/GHSA-gr4f-wgx5-jpfv)
+is een use-after-free in de tijdzonecache: waarschuwingen bij het opstarten die
+naar een logbestand gaan, laten een vrijgegeven cache achter die het eerste
+request weer leest. Alleen in PHP 8.5 zitten nog twee lekken in de engine zelf,
+[CVE-2026-129182](https://github.com/php/php-src/security/advisories/GHSA-2fjv-p558-g82m)
+en
+[CVE-2026-129474](https://github.com/php/php-src/security/advisories/GHSA-8mjj-2r7p-4hg2),
+waarbij de backtrace van een fatale fout oude gegevens meeneemt naar het
+volgende request. Bij de tweede gaat het om de argumenten van `__call()` of
+`__callStatic()`.
 
 Eén aanpassing in verband met deze kwetsbaarheden merk je direct: sinds 8.4.28
 staat `session.upload_progress.enabled` standaard uit. In
-`ext/session/session.c` is de standaardwaarde van 1 naar 0 gegaan, dus wie de
-functie nodig heeft, moet haar zelf aanzetten.
+[`ext/session/session.c`](https://github.com/php/php-src/blob/php-8.4.28/ext/session/session.c)
+is de standaardwaarde van 1 naar 0 gegaan, dus wie de functie nodig heeft, moet
+haar zelf aanzetten.
 
 ## Wat je nu moet doen
 
 Updaten is de enige volledige oplossing, en de release van oktober is niet meer
-genoeg. Ga naar 8.2.36, 8.3.37, 8.4.28 of 8.5.13, of naar 8.6.0. Daarin zitten
-de fixes voor PHP2Shell en die van november. Voor 7.4, 8.0 en 8.1 kwamen in
-oktober alleen reparaties in broncode en in november niets meer, dus reken er
-niet op dat die versies deze fixes krijgen. Herstart na de update alle workers,
-ook de FPM-master en andere processen die lang draaien, en bouw containers met
-een eigen PHP opnieuw.
+genoeg. Ga naar
+[8.2.36, 8.3.37, 8.4.28 of 8.5.13, of naar 8.6.0](https://www.php.net/downloads.php).
+Daarin zitten de fixes voor PHP2Shell en die van november. Voor 7.4, 8.0 en 8.1
+kwamen in oktober alleen reparaties in broncode en in november niets meer, dus
+reken er niet op dat die versies deze fixes krijgen (zie
+[ondersteunde versies](https://www.php.net/supported-versions.php)). Herstart na
+de update alle workers, ook de FPM-master en andere processen die lang draaien,
+en bouw containers met een eigen PHP opnieuw.
 
 Controleer daarna wat er echt draait. Distributies passen fixes vaak toe zonder
 het versienummer te veranderen, dus kijk bij een afwijkend nummer in de security
@@ -404,7 +470,7 @@ CVSS-score. Achter die score zat dus geen slordige regel code, maar een
 ontwerpkeuze uit de begintijd van de engine: bij een fatale fout direct
 terugspringen naar een herstelpunt. Twintig jaar ging dat goed, tot iemand (met
 AI) kon sturen waar die sprong begon. De fix van oktober verving de sprong door
-een uitgestelde fout, en de release van november liet zien dat achtergebleven
+een `delayed error`, en de release van november liet zien dat achtergebleven
 state op meer plekken problemen gaf.
 
 Omdat dat allemaal openbaar is, van de advisories tot de broncode, kunnen we
@@ -415,9 +481,11 @@ voor ontwikkelaars en product owners. En ook dat is de kracht van open source.
 
 ### Meer lezen
 
-- PHP Foundation: Today's PHP security release, and how we're strengthening PHP
-  security
-- Calif: PHP2Shell, a tale of two PHP remote vulnerabilities
-- Alexandre Daubois: What the PHP2Shell rumors got wrong
-- php[architect]: PHP's November security release, seven critical fixes
-  explained
+- PHP Foundation:
+  [Today's PHP security release, and how we're strengthening PHP security](https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/)
+- Calif:
+  [PHP2Shell, a tale of two PHP remote vulnerabilities](https://calif.io/php2shell)
+- Alexandre Daubois:
+  [What the PHP2Shell rumors got wrong](https://daubois.dev/blog/cve-2026-109618-php2shell-rumors/)
+- php[architect]:
+  [PHP's November security release, seven critical fixes explained](https://phparch.com/blog/phps-november-security-release-seven-critical-fixes-explained)
