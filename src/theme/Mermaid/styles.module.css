@@ -6,6 +6,7 @@
   cursor: zoom-in;
 }
 
+/* Gedeelde knopstijl voor zoom en sluiten. */
 .iconButton {
   display: inline-flex;
   align-items: center;
@@ -14,7 +15,6 @@
   height: 2.25rem;
   padding: 0;
   border: 1px solid var(--ifm-color-emphasis-300);
-  border-radius: 50%;
   background: var(--ifm-background-surface-color);
   color: var(--ifm-color-emphasis-800);
   box-shadow: var(--ifm-global-shadow-lw);
@@ -41,6 +41,7 @@
   top: 0.5rem;
   right: 0.5rem;
   opacity: 0;
+  border-radius: var(--ifm-global-radius);
 }
 
 .wrapper:hover .zoomButton,
@@ -79,6 +80,7 @@
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
+  border-radius: 50%;
 }
 
 .content {
