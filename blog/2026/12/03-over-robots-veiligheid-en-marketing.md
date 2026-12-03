@@ -32,6 +32,8 @@ Dat de toekomst sinds de opkomst van AI geen voorspelbare, rechte weg meer is, m
 
 Laten we beide vragen eens nader bekijken.
 
+<!-- truncate -->
+
 ## Wordt het ooit nog beter?
 
 'Het' is hier niet heel duidelijk. We kunnen er verschillende dingen mee bedoelen, die ieder hun eigen antwoord kennen.
