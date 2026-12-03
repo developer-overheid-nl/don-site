@@ -1,5 +1,13 @@
 # @developer-overheid-nl/website
 
+## 2.4.0
+
+### Minor Changes
+
+- f76145a: Make Mermaid diagrams zoomable: a click or the magnifier button opens them full screen
+- a9e7b7a: Add tutorial on how to mirror a repository on code.overheid.nl
+- 3a40d6b: Add blogpost about PHP2Shell and the PHP memory management vulnerabilities
+
 ## 2.3.0
 
 ### Minor Changes
