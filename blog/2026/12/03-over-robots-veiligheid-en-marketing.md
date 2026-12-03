@@ -4,7 +4,9 @@ description:
   en wordt 'het' ooit nog beter? "
 authors: [jan-klopper]
 tags:
-  - security
+  - informatiebeveiliging
+  - technische-schuld
+  - quality-management
   - ai
 image: ./img/feverdream.png
 ---
