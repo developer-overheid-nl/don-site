@@ -9,13 +9,19 @@ tags:
   - quality-management
   - ai
 image: ./img/feverdream.png
+draft: true
 ---
 
-# Over robots, veiligheid en marketing
+# Over security, AI-marketing en de toekomst van software
 
-Het zal niemand in de IT, en ondertussen ook daarbuiten, zijn ontgaan: de beveiliging van computers is stuk. Heel erg stuk.
+Het zal niemand in de IT, en ondertussen ook daarbuiten, ontgaan zijn: de beveiliging van computers is stuk. Heel erg stuk.
 
-In de afgelopen maanden hebben we gezien en gemerkt wat het betekent als AI-bots, agents en robots, met schijnbaar eindeloos diepe zakken en vrijwel onbeperkte rekenkracht, het creatieve werk van miljoenen programmeurs van de afgelopen veertig jaar gaan doorspitten op zoek naar subtiele foutjes.
+In de afgelopen maanden hebben we gezien en gemerkt wat het betekent als AI-bots, agents en robots, met schijnbaar eindeloos diepe zakken en vrijwel onbeperkte rekenkracht, het creatieve werk van miljoenen programmeurs van de afgelopen veertig jaar doorspitten op zoek naar subtiele foutjes.
+
+![](./img/feverdream.png)
+_Over de koortsdroom die AI heet._
+
+<!-- truncate -->
 
 Websites gaan offline, diensten worden gehackt en er is een schijnbaar niet te stoppen stroom aan CVE's. Genummerde kwetsbaarheden, veelal voorzien van een angstaanjagende score en, omdat dat tegenwoordig blijkbaar zo hoort, ook een enge naam en een mooie, gevibecodede website.
 
@@ -31,8 +37,6 @@ Regelmatig betrap ik mezelf erop dat ik me afvraag of het ooit nog beter gaat wo
 Dat de toekomst sinds de opkomst van AI geen voorspelbare, rechte weg meer is, mag duidelijk zijn. Toch is het belangrijk om te proberen inzicht te krijgen in hoe die toekomst eruit zou kunnen zien, zeker als het gaat om onze digitale veiligheid.
 
 Laten we beide vragen eens nader bekijken.
-
-<!-- truncate -->
 
 ## Wordt het ooit nog beter?
 
@@ -59,15 +63,15 @@ Of dat daadwerkelijk gaat gebeuren, hangt wat mij betreft af van vier vragen:
 
 Mijn verwachting is dat we er niet op kunnen rekenen dat het antwoord op deze vragen ja is.
 
-### De wildgroei aan software
+## De wildgroei aan software
 
 Nieuwe programma's maken is nog nooit zo goedkoop geweest. Op basis van bestaande opensourcesoftware, of simpelweg op basis van een wens, kan vrijwel iedereen tegenwoordig in korte tijd een programma produceren dat in zijn of haar behoeften voorziet.
 
 De traditionele route, waarbij wensen en nieuwe functionaliteit worden teruggegeven aan de makers en beheerders van bestaande software, zal blijven bestaan. Maar daarnaast verwacht ik een enorme wildgroei aan varianten, forks en kleine, zelfgemaakte programmaatjes in alle hoeken van onze digitale wereld.
 
-Ik trek hier graag de parallel met de opkomst van Excel.
+## Excel als parallel
 
-Voordat Excel voor iedere kantoormedewerker beschikbaar was, werden zaken als takenlijstjes, administraties en zelfs facturatie veelal centraal geregeld. Met de komst van Excel ontstonden er in menig organisatie tientallen, zo niet honderden eigen werkwijzen. Vaak leven die alleen op de computer van één of enkele medewerkers.
+Ik trek hier graag de parallel met de opkomst van Excel. Voordat Excel voor iedere kantoormedewerker beschikbaar was, werden zaken als takenlijstjes, administraties en zelfs facturatie veelal centraal geregeld. Met de komst van Excel ontstonden er in menig organisatie tientallen, zo niet honderden eigen werkwijzen. Vaak leven die alleen op de computer van één of enkele medewerkers.
 
 Met AI kunnen we hetzelfde doen, maar dan met vrijwel iedere denkbare vorm van software.
 
@@ -75,7 +79,7 @@ Waar we vroeger misschien drie grote tekstverwerkers hadden met ieder dertig pro
 
 Allemaal net even anders, allemaal met hun eigen code, en daarmee ook met hun eigen kwetsbaarheden en onderhoudsbehoefte.
 
-### De economie van het maken en controleren van software
+## De economie van het maken en controleren van software
 
 AI-agents kunnen op zichzelf natuurlijk ontzettend snel code scannen. Maar het maken van nieuwe code of functionaliteit is iets anders dan het volledig doorgronden en valideren daarvan.
 
@@ -87,14 +91,16 @@ Daarnaast heeft niet iedereen toegang tot dezelfde middelen. De krachtigste mode
 
 Het is dus maar de vraag of onze capaciteit om software te controleren in hetzelfde tempo groeit als onze capaciteit om software te produceren.
 
-### Veiligheid als marketinginstrument
+## Security als marketinginstrument
 
 En dan misschien wel de belangrijkste vraag: is het scannen van software die door slechts duizend mensen gebruikt wordt voor deze partijen überhaupt interessant?
 
-De code die jij hebt gemaakt om je Excel-sheet eindelijk eens slim te maken, is waarschijnlijk geen marketingwaardig verhaal.
+De code die jij hebt gemaakt om je Excel-sheet eindelijk eens slim te maken, is waarschijnlijk geen marketingwaardig verhaal. De Linux-kernel is dat wel. De publiciteit is de reden dat deze bedrijven op zoek gaan naar CVE's, en er graag mee naar buiten treden. Het liefst met een website die er extreem tech-savvy uitziet. Het levert je veel clicks op, en vervolgens schiet de beurswaarde van je bedrijf omhoog en is het makkelijker om bij de volgende investeringsronde geld op te halen.
 
-De Linux-kernel is dat wel.
+Het motief dat wordt gepresenteerd is het veiliger maken van het internet, je kunt je dus afvragen of dat daadwerkelijk het motief is.
 
+
+## OpenAI: A thousand fewer paths to root
 Op 4 november 2026 publiceerde OpenAI het artikel [A thousand fewer paths to root](https://openai.com/index/a-thousand-fewer-paths-to-root/), waarin het bedrijf uitgebreid verslag doet van een grotendeels geautomatiseerd beveiligingsonderzoek naar de Linux-kernel.
 
 Het bedrijf selecteerde ongeveer 2,8 miljoen regels code, oftewel zeven procent van de gehele kernel. Die selectie was niet willekeurig: de onderzoekers richtten zich op code die vanuit een account met beperkte rechten bereikbaar was en vanuit veiligheidsperspectief relevant werd geacht.
@@ -111,17 +117,25 @@ En dan hebben we het nog steeds over slechts één onderzoeksronde van één sof
 
 OpenAI deed in juli al een vergelijkbaar onderzoek naar de Linux-kernel. Ook in de eigen publicatie benadrukt het bedrijf dat dergelijke onderzoeken met iedere nieuwe generatie AI-modellen idealiter herhaald worden.
 
+## De CVE-jacht wordt minder interessant
+
 De vraag is vervolgens wie bereid is die investeringen te blijven doen, en of die volgende investering nog dezelfde technische én commerciële waarde oplevert.
 
 Mijn vermoeden is dat die waarde afneemt, om drie redenen.
 
-Ten eerste is de volgende zeven procent van de kernel mogelijk minder interessant dan de eerste zeven procent. Juist omdat bij de eerste selectie bewust gezocht is naar code die vanuit veiligheidsperspectief relevant is.
+### 1. De interessantste code is als eerste onderzocht
 
-Ten tweede treedt er een zekere gewenning op. Na de zoveelste ernstige kwetsbaarheid is ook de gemiddelde IT'er niet meer onder de indruk.
+De volgende zeven procent van de kernel is mogelijk minder interessant dan de eerste zeven procent. Juist omdat bij de eerste selectie bewust gezocht is naar code die vanuit veiligheidsperspectief relevant is.
+
+### 2. Gewenning
+
+Na de zoveelste ernstige kwetsbaarheid treedt er een zekere gewenning op: ook de gemiddelde IT'er is niet meer onder de indruk. De marketingwaarde neemt dus af, want de scoop is niet zo opzienbarend meer.
 
 *We weten het ondertussen wel. Je AI-doosje kan indrukwekkende dingen.*
 
-En ten derde zijn er steeds nieuwe terreinen waarop AI-bedrijven kunnen laten zien waartoe hun modellen in staat zijn. Denk bijvoorbeeld aan het oplossen van ingewikkelde wiskundige problemen. Dat biedt weer nieuwe mogelijkheden om het onderscheidend vermogen van hun producten te demonstreren.
+### 3. Andere terreinen om AI te demonstreren
+
+Er zijn steeds nieuwe terreinen waarop AI-bedrijven kunnen laten zien waartoe hun modellen in staat zijn. Denk bijvoorbeeld aan het oplossen van ingewikkelde wiskundige problemen. Dat biedt weer nieuwe mogelijkheden om het onderscheidend vermogen van hun producten te demonstreren.
 
 Ook concurrentie speelt hierin een rol. Bij nginx2root werd dezelfde kwetsbaarheid onafhankelijk door verschillende partijen gevonden. De betrokken partijen hadden ieder geïnvesteerd in het vinden en onderzoeken ervan, maar moesten de erkenning vervolgens delen.
 
@@ -139,7 +153,7 @@ Dat alles maakt het huidige beveiligingsonderzoek niet minder waardevol. Integen
 
 Een maatschappelijk relevante investering is immers niet noodzakelijkerwijs een commercieel interessante investering.
 
-### Werkende software is nog geen veilige software
+## Werkende software is nog geen veilige software
 
 Tot slot wordt de aanwas van nieuwe code vooral gedreven door de vaak heel specifieke functionele wensen van gebruikers.
 
@@ -148,6 +162,8 @@ Gebruikers vragen zelden expliciet om veilige code. Ze willen vooral dat hun pro
 Traditionele kwaliteitsmaatregelen, zoals softwaretests, een doordachte architectuur en het hergebruik van gevalideerde en actief onderhouden dependencies, worden al snel van ondergeschikt belang als de gebruiker na enkele minuten met de gewenste functionaliteit aan de slag kan.
 
 Daarnaast verdwijnt mogelijk een stukje van het ontwikkelproces dat moeilijk te formaliseren is: de reflectie achteraf.
+
+### Reflectie van de developer achteraf
 
 Ik ken weinig programmeurs die niet ook na het mergen van hun code nog nadenken over de vraag of iets mooier, slimmer of beter had gekund. Soms bedenk je tijdens het koken, of op de fiets naar huis, ineens dat je ergens toch een foutje hebt gemaakt.
 
@@ -179,9 +195,13 @@ Daarnaast blijven de dependencies van die kroonjuwelen over. Een ogenschijnlijk 
 
 WordPress zelf is ongetwijfeld de moeite waard om grondig te onderzoeken, maar krijgen al die onderliggende componenten dezelfde aandacht? En worden ze allemaal nog actief onderhouden door ontwikkelaars die in staat zijn de gevonden kwetsbaarheden op te lossen?
 
+### Duizenden forks
+
 Ondertussen zijn er mogelijk van diezelfde kroonjuwelen alweer duizenden aangepaste varianten in omloop. Het maken van zo'n variant kost tegenwoordig immers nauwelijks tijd. Niemand heeft noodzakelijkerwijs zicht op waar al die varianten draaien, welke versie ze gebruiken en of een patch in het oorspronkelijke project ooit zijn weg vindt naar de aangepaste versies.
 
 En als laatste: een aanvaller heeft een heel andere motivatie dan een AI-bedrijf dat zijn product wil demonstreren.
+
+### Voor een aanvaller is specifieke software interessant 
 
 Voor een aanvaller hoeft software geen kroonjuweel te zijn. Het hoeft niet door miljoenen mensen gebruikt te worden en het vinden van een kwetsbaarheid hoeft geen nieuwswaardig verhaal op te leveren.
 
@@ -211,10 +231,11 @@ Dat betekent wat mij betreft ook:
 
 Maar bovenal betekent het dat we kritischer moeten kijken naar de functionaliteit die we nodig hebben en naar de complexiteit die we daarvoor bereid zijn te accepteren.
 
-Een WordPress-site offline halen omdat PHP kwetsbaar is, is natuurlijk een krachtig signaal: *wij nemen dit serieus*. Wellicht wordt er zelfs tijdelijk een statische website opgetuigd om de belangrijkste informatie beschikbaar te houden.
+### Van Wordpress naar statische website
 
-Maar misschien moeten we onszelf dan ook een andere vraag stellen: waarom was die statische website eigenlijk niet voldoende?
+Een WordPress-site offline halen omdat PHP kwetsbaar is, is natuurlijk een krachtig signaal: *wij nemen dit serieus*. Wellicht wordt er zelfs tijdelijk een statische website opgetuigd om de belangrijkste informatie beschikbaar te houden. Maar misschien moeten we onszelf dan ook een andere vraag stellen: waarom was die statische website eigenlijk niet voldoende?
 
+### Is de complexiteit het waard?
 Hebben we de oorspronkelijke complexiteit daadwerkelijk nodig? Wegen de extra mogelijkheden op tegen de risico's en de structurele werklast die gepaard gaat met het onderhouden en beveiligen ervan? Of is er een aanzienlijk eenvoudigere oplossing die negentig procent van onze oorspronkelijke doelen bereikt?
 
 Juist binnen de overheid, waar software vaak jarenlang in gebruik blijft en de continuïteit van dienstverlening belangrijk is, zouden we die afweging veel vaker moeten maken.
