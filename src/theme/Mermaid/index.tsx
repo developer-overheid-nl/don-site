@@ -79,9 +79,6 @@ export default function MermaidWrapper(props: Props): React.JSX.Element {
         id={dialogId}
         className={styles.dialog}
         aria-label="Vergroot diagram"
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
-        }}
       >
         <button
           type="button"
