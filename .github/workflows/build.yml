@@ -15,6 +15,7 @@ env:
 
 jobs:
   quality:
+    # Runs everywhere, including forks.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -43,6 +44,8 @@ jobs:
         run: pnpm audit --audit-level moderate
 
   build:
+    # Only run in this repository, not in forks.
+    if: github.repository == 'developer-overheid-nl/don-site'
     runs-on: ubuntu-latest
     env:
       # Main and manually started release builds use production Typesense.
@@ -81,8 +84,10 @@ jobs:
           retention-days: 1
 
   publish:
+    # Only run in this repository, not in forks.
     if: |
-      github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+      github.repository == 'developer-overheid-nl/don-site' &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     needs: build
     steps:
@@ -108,8 +113,10 @@ jobs:
           docker push --all-tags ${{ env.IMAGE_NAME }}
 
   index-typesense:
+    # Only run in this repository, not in forks.
     if: |
-      github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+      github.repository == 'developer-overheid-nl/don-site' &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     needs: build
     steps:
