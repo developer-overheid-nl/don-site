@@ -10,6 +10,8 @@ on:
 
 jobs:
   deploy:
+    # Only run in this repository, not in forks.
+    if: github.repository == 'developer-overheid-nl/don-site'
     uses: developer-overheid-nl/.github/.github/workflows/deploy.yml@v1
     permissions:
       contents: read
