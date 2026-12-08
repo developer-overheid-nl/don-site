@@ -9,7 +9,6 @@ tags:
   - quality-management
   - ai
 image: ./img/feverdream.png
-draft: true
 ---
 
 # Over robots, veiligheid en marketing
