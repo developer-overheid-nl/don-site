@@ -7,13 +7,11 @@ tags: [adr, api]
 
 De ADR Checker controleert of een OpenAPI Specificatie compliant is met de NLgov REST API
 Design Rules. De checker is gebaseerd op de
-[DON Checker](https://github.com/developer-overheid-nl/don-checker).
+[DON Checker](https://github.com/developer-overheid-nl/don-checker). De linter regels zijn geschreven voor [Openlint](https://openlint.org/).
 
-De linter regels zijn geschreven voor [Openlint](https://openlint.org/) en worden onderhouden als onderdeel van de standaard NLgov REST API Design Rules door Logius.
+:::info[Beheer van de regels]
 
-:::info[Beheer van regels]
-
-Ben je het niet eens met een regel? Maak dan een issue aan op repository van [de standaard](https://github.com/Logius-standaarden/API-Design-Rules).
+ De regels op basis waarvan deze checker werkt komen uit de **NLgov REST API Design Rules** standaard die wordt beheerd door Logius. Ben je het niet eens met een regel? Maak dan een issue aan op de repository van [de standaard](https://github.com/Logius-standaarden/API-Design-Rules).
 
 :::
 
