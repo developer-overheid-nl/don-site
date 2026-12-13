@@ -256,3 +256,20 @@ hidde-de-vries:
       mastodon: https://front-end.social/@hdv
       linkedin: https://linkedin.com/in/hiddedevries
       bluesky: hidde.blog
+
+esmeralda-tijhoff:
+  name: Esmeralda Tijhoff
+  title: OSPO - DICTU
+  image_url: /img/authors/esmeralda-tijhoff.webp
+  page: true
+  socials:
+    linkedin: esmeralda-tijhoff
+
+nick-wiegers:
+  name: Nick Wiegers
+  title: Senior PHP developer Achilles - DICTU
+  image_url: /img/authors/nick-wiegers.webp
+  page: true
+  socials:
+    linkedin: nick-wiegers
+    github: nickwiegers001

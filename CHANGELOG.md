@@ -1,5 +1,23 @@
 # @developer-overheid-nl/website
 
+## 2.5.0
+
+### Minor Changes
+
+- 138f0c6: Toevoegen blog over de security implicaties van AI en software productie
+
+### Patch Changes
+
+- 94c5a5d: Run build, deploy, release and indexing jobs only in this repository, so forks run just lint and tests
+
+## 2.4.0
+
+### Minor Changes
+
+- f76145a: Make Mermaid diagrams zoomable: a click or the magnifier button opens them full screen
+- a9e7b7a: Add tutorial on how to mirror a repository on code.overheid.nl
+- 3a40d6b: Add blogpost about PHP2Shell and the PHP memory management vulnerabilities
+
 ## 2.3.0
 
 ### Minor Changes
