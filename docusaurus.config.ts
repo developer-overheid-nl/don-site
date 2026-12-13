@@ -6,9 +6,11 @@ import {
   findInitiativeForPath,
   initiatives,
   INITIATIVES_BASE_PATH,
+  type InitiativeProvenance,
+  type InitiativeWithProvenance,
 } from "./src/data/initiatives";
 import remarkDirectiveSugar from "remark-directive-sugar";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { resolve } from "path";
 import "dotenv/config";
 
@@ -22,6 +24,26 @@ function loadRedirectsFromCsv(): Array<{ from: string; to: string }> {
       const [from, to] = line.split(",");
       return { from: from.trim(), to: to.trim() };
     });
+}
+
+/**
+ * Voegt per initiatief de versie toe die scripts/initiatives.mjs heeft
+ * neergezet, zodat de pagina kan tonen welke commit er live staat. Null als de
+ * content nog niet is opgehaald.
+ */
+function readInitiativesWithProvenance(): InitiativeWithProvenance[] {
+  return initiatives.map((initiative) => {
+    const file = resolve(
+      __dirname,
+      "initiatieven",
+      initiative.slug,
+      ".provenance.json",
+    );
+    const provenance = existsSync(file)
+      ? (JSON.parse(readFileSync(file, "utf-8")) as InitiativeProvenance)
+      : null;
+    return { ...initiative, provenance };
+  });
 }
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
@@ -82,7 +104,7 @@ const config: Config & {
   customFields: {
     siteName: "developer.overheid.nl",
     // Register van gehoste initiatieven; zie src/data/initiatives.ts.
-    initiatives,
+    initiatives: readInitiativesWithProvenance(),
     discourseCommentsInBlog: false,
     // Exposed to the browser via @generated/docusaurus.config for client modules.
     piwikPro: {

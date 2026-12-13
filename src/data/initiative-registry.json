@@ -7,7 +7,7 @@
       "repository": "VNG-Realisatie/mijn-services-documentatie",
       "branch": "dist-don"
     },
-    "editBaseUrl": "https://github.com/VNG-Realisatie/mijn-services-documentatie/blob/main/docs/",
+    "editBaseUrl": "https://github.com/VNG-Realisatie/mijn-services-documentatie/blob/main/docs/mijn-services/",
     "issuesUrl": "https://github.com/VNG-Realisatie/mijn-services-documentatie/issues/new"
   }
 ]

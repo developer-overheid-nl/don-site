@@ -33,17 +33,33 @@ export type Initiative = {
   issuesUrl: string;
 };
 
+/**
+ * Welke versie van de content in deze build zit. scripts/initiatives.mjs
+ * schrijft dit naar initiatieven/<slug>/.provenance.json; docusaurus.config.ts
+ * leest het in. "snapshot" betekent dat de nieuwste versie de build brak.
+ */
+export type InitiativeProvenance = {
+  origin: "latest" | "snapshot";
+  commit: string;
+};
+
+export type InitiativeWithProvenance = Initiative & {
+  provenance: InitiativeProvenance | null;
+};
+
 export const initiatives: readonly Initiative[] = initiativesData;
 
 export const INITIATIVES_BASE_PATH = "/initiatieven";
 
 /** Zoekt het initiatief waar een pad bij hoort, of null buiten de sectie. */
-export function findInitiativeForPath(
+export function findInitiativeForPath<T extends Initiative = Initiative>(
   path: string,
-  list: readonly Initiative[] = initiatives,
-): Initiative | null {
+  list: readonly T[] = initiatives as readonly T[],
+): T | null {
   return (
-    list.find((i) => path.startsWith(`${INITIATIVES_BASE_PATH}/${i.slug}`)) ??
-    null
+    list.find((initiative) => {
+      const base = `${INITIATIVES_BASE_PATH}/${initiative.slug}`;
+      return path === base || path.startsWith(`${base}/`);
+    }) ?? null
   );
 }

@@ -15,7 +15,11 @@ const initiativeFixture = (slug) => ({
  * Bouwt een nep-build: faalt zolang een van de opgegeven slugs met zijn nieuwste
  * versie is geinstalleerd, en noemt dan het bestand zoals Docusaurus dat doet.
  */
-function createBuildFake({ breakingSlugs = [], isAlwaysBroken = false } = {}) {
+function createBuildFake({
+  breakingSlugs = [],
+  breakingSnapshotSlugs = [],
+  isAlwaysBroken = false,
+} = {}) {
   const installed = new Map();
   const calls = [];
   return {
@@ -26,9 +30,12 @@ function createBuildFake({ breakingSlugs = [], isAlwaysBroken = false } = {}) {
       if (isAlwaysBroken) {
         return { isSuccess: false, output: "Error: src/theme/Foo.tsx" };
       }
-      const broken = breakingSlugs.filter(
-        (slug) => installed.get(slug) === "latest",
-      );
+      const broken = [
+        ...breakingSlugs.filter((slug) => installed.get(slug) === "latest"),
+        ...breakingSnapshotSlugs.filter(
+          (slug) => installed.get(slug) === "snapshot",
+        ),
+      ];
       if (broken.length === 0) {
         return { isSuccess: true, output: "" };
       }
@@ -190,6 +197,29 @@ test("reverts everything once, then fails, when the error is not in initiative c
   ]);
 });
 
+test("fails naming the initiative whose snapshot breaks, without reverting the others", async () => {
+  const { buildWithFallback } = await loadModule();
+  const fake = createBuildFake({ breakingSnapshotSlugs: ["alpha"] });
+
+  await assert.rejects(
+    buildWithFallback({
+      initiatives: [initiativeFixture("alpha"), initiativeFixture("beta")],
+      fetchLatest: async (initiative) => {
+        if (initiative.slug === "alpha") {
+          throw new Error("network down");
+        }
+        return { directory: "/tmp/x", commit: "a".repeat(40) };
+      },
+      snapshotCommit: () => "b".repeat(40),
+      install: fake.install,
+      runBuild: fake.runBuild,
+      log: silentLog,
+    }),
+    /snapshot van alpha/,
+  );
+  assert.deepEqual(fake.calls, [{ alpha: "snapshot", beta: "latest" }]);
+});
+
 test("findFailingInitiatives matches relative and absolute content paths", async () => {
   const { findFailingInitiatives } = await loadModule();
   const output = [
@@ -208,6 +238,27 @@ test("findFailingInitiatives matches relative and absolute content paths", async
     ["mijn-services", "other", "fourth"],
   );
   assert.deepEqual(findFailingInitiatives(output, ["mijn"]), []);
+});
+
+test("findFailingInitiatives matches a broken link on the root page of an initiative", async () => {
+  const { findFailingInitiatives } = await loadModule();
+  const output = [
+    "Error: Docusaurus found broken links!",
+    "  - Broken link on source page path = /initiatieven/mijn-services:",
+    "     -> linking to ./missing",
+  ].join("\n");
+
+  assert.deepEqual(findFailingInitiatives(output, ["mijn", "mijn-services"]), [
+    "mijn-services",
+  ]);
+});
+
+test("findFailingInitiatives ignores success lines for files named after errors", async () => {
+  const { findFailingInitiatives } = await loadModule();
+  const output =
+    "  ✓ Processed: initiatieven/mijn-services/errors.md → initiatieven/mijn-services/errors.md";
+
+  assert.deepEqual(findFailingInitiatives(output, ["mijn-services"]), []);
 });
 
 test("findFailingInitiatives ignores initiative paths outside error lines", async () => {

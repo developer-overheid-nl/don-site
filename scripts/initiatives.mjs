@@ -179,18 +179,23 @@ export function ensureStaticRoot(root = PROJECT_ROOT) {
  * ook paden van initiatieven ("✓ Processed: initiatieven/<slug>/..."), en die
  * zeggen niets over de oorzaak.
  */
-const ERROR_LINE = /error|broken link|can't resolve|couldn't be resolved/i;
+const ERROR_LINE = /\berror\b|broken link|can't resolve|couldn't be resolved/i;
 
 /**
  * Welke van de opgegeven initiatieven de build-output als bron van een fout
  * noemt. Docusaurus vermeldt het bronbestand relatief of absoluut, of bij een
- * broken link de route van de bronpagina; alle drie bevatten
- * initiatieven/<slug>/.
+ * broken link de route van de bronpagina. Die bevatten initiatieven/<slug>/,
+ * behalve de route van de rootpagina van een initiatief: daar volgt een dubbele
+ * punt op de slug ("source page path = /initiatieven/<slug>:").
  */
 export function findFailingInitiatives(output, slugs) {
   const errorLines = output.split("\n").filter((line) => ERROR_LINE.test(line));
   return slugs.filter((slug) =>
-    errorLines.some((line) => line.includes(`${CONTENT_ROOT}/${slug}/`)),
+    errorLines.some(
+      (line) =>
+        line.includes(`${CONTENT_ROOT}/${slug}/`) ||
+        line.includes(`${CONTENT_ROOT}/${slug}:`),
+    ),
   );
 }
 
@@ -207,6 +212,11 @@ export function warn(message) {
  * output er geen, dan gaan alle initiatieven met een snapshot terug. Faalt het
  * dan nog, of valt er niets meer terug te zetten, dan ligt het niet aan nieuwe
  * content en faalt de build.
+ *
+ * Noemt de output een initiatief dat al op zijn snapshot staat, dan breekt die
+ * snapshot de build, bijvoorbeeld na een wijziging aan de site. Terugzetten
+ * helpt dan niet, dus faalt de build direct met die naam erin, zonder de
+ * gezonde initiatieven terug te zetten.
  *
  * Elke herhaling zet minstens één initiatief terug, dus er zijn hooguit
  * (aantal initiatieven + 1) builds.
@@ -255,6 +265,18 @@ export async function buildWithFallback({
     const { isSuccess, output } = await runBuild();
     if (isSuccess) {
       return choices;
+    }
+
+    const onSnapshot = [...choices]
+      .filter(([, choice]) => choice.origin === "snapshot")
+      .map(([slug]) => slug);
+    const brokenSnapshots = findFailingInitiatives(output, onSnapshot);
+    if (brokenSnapshots.length > 0) {
+      throw new Error(
+        `Build faalt op de snapshot van ${brokenSnapshots.join(
+          ", ",
+        )}; terugvallen kan niet verder.`,
+      );
     }
 
     const onLatest = [...choices]

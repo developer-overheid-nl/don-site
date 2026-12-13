@@ -2,7 +2,7 @@ import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { useLocation } from "@docusaurus/router";
 import {
   findInitiativeForPath,
-  type Initiative,
+  type InitiativeWithProvenance,
 } from "@site/src/data/initiatives";
 
 /**
@@ -19,23 +19,45 @@ import {
  *
  * DocBreadcrumbs wordt gedeeld door DocItem en ApiItem, dus dit werkt ook op de
  * OpenAPI-referentiepagina's.
+ *
+ * Daarnaast de commit waaruit deze versie komt, zodat lezer en partner kunnen
+ * nagaan wat er live staat. Staat er een snapshot, dan zeggen we dat erbij: de
+ * nieuwste versie van de partner brak dan de build.
  */
-export default function InitiativeProvenance() {
+export default function InitiativeProvenance(): React.ReactNode {
   const { siteConfig } = useDocusaurusContext();
   const { pathname } = useLocation();
 
   const initiative = findInitiativeForPath(
     pathname,
-    (siteConfig.customFields.initiatives ?? []) as Initiative[],
+    (siteConfig.customFields.initiatives ?? []) as InitiativeWithProvenance[],
   );
   if (!initiative) {
     return null;
   }
 
+  const { provenance, source } = initiative;
+
   return (
     <div className="initiative-provenance">
       <span className="initiative-provenance__name">{initiative.name}</span>{" "}
       <span>wordt beheerd door {initiative.owner}.</span>
+      {provenance && (
+        <>
+          {" "}
+          <span>
+            Versie{" "}
+            <a
+              href={`https://github.com/${source.repository}/tree/${provenance.commit}`}
+            >
+              <code>{provenance.commit.slice(0, 7)}</code>
+            </a>
+            {provenance.origin === "snapshot"
+              ? ", een eerdere versie: de nieuwste kon niet worden gepubliceerd."
+              : "."}
+          </span>
+        </>
+      )}
     </div>
   );
 }
