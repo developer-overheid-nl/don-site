@@ -1,5 +1,15 @@
 # @developer-overheid-nl/website
 
+## 2.5.0
+
+### Minor Changes
+
+- 138f0c6: Toevoegen blog over de security implicaties van AI en software productie
+
+### Patch Changes
+
+- 94c5a5d: Run build, deploy, release and indexing jobs only in this repository, so forks run just lint and tests
+
 ## 2.4.0
 
 ### Minor Changes
