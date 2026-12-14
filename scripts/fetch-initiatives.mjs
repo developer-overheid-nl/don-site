@@ -14,7 +14,7 @@ import {
   fetchLatestBundle,
   installBundle,
   readInitiatives,
-  readSnapshotCommit,
+  readSnapshotProvenance,
   snapshotDirectory,
   warn,
 } from "./initiatives.mjs";
@@ -24,18 +24,20 @@ ensureStaticRoot();
 for (const initiative of readInitiatives()) {
   const { slug } = initiative;
   try {
-    const { directory, commit } = await fetchLatestBundle(initiative);
+    const { directory, commit, sourceCommit } =
+      await fetchLatestBundle(initiative);
     installBundle({
       slug,
       bundleDirectory: directory,
       origin: "latest",
       commit,
+      sourceCommit,
     });
     rmSync(directory, { recursive: true, force: true });
     console.log(`[initiatives] ${slug}: nieuwste versie ${commit.slice(0, 7)}`);
   } catch (e) {
-    const commit = readSnapshotCommit(slug);
-    if (!commit) {
+    const snapshot = readSnapshotProvenance(slug);
+    if (!snapshot?.commit) {
       warn(
         `${slug}: ophalen mislukt (${e.message}); vorige versie blijft staan.`,
       );
@@ -45,10 +47,11 @@ for (const initiative of readInitiatives()) {
       slug,
       bundleDirectory: snapshotDirectory(slug),
       origin: "snapshot",
-      commit,
+      commit: snapshot.commit,
+      sourceCommit: snapshot.sourceCommit ?? null,
     });
     warn(
-      `${slug}: ophalen mislukt (${e.message}); snapshot ${commit.slice(
+      `${slug}: ophalen mislukt (${e.message}); snapshot ${snapshot.commit.slice(
         0,
         7,
       )} gebruikt.`,

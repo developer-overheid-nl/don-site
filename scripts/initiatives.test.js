@@ -8,7 +8,11 @@ const loadModule = () => import("./initiatives.mjs");
 
 const initiativeFixture = (slug) => ({
   slug,
-  source: { repository: `example/${slug}`, branch: "dist-don" },
+  source: {
+    gitUrl: `https://git.example.org/${slug}.git`,
+    branch: "dist-don",
+    commitUrl: `https://git.example.org/${slug}/-/commit/{commit}`,
+  },
 });
 
 /**
@@ -319,6 +323,7 @@ test("installBundle and writeSnapshot keep markdown and images together", async 
         bundleDirectory: snapshotDirectory("alpha", root),
         origin: "snapshot",
         commit,
+        sourceCommit: "d".repeat(40),
       },
       root,
     );
@@ -342,8 +347,58 @@ test("installBundle and writeSnapshot keep markdown and images together", async 
         "utf8",
       ),
     );
-    assert.deepEqual(provenance, { origin: "snapshot", commit });
+    assert.deepEqual(provenance, {
+      origin: "snapshot",
+      commit,
+      sourceCommit: "d".repeat(40),
+    });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("findSourceCommit prefers source.json over the commit message", async () => {
+  const { findSourceCommit } = await loadModule();
+  const fromFile = "a".repeat(40);
+  const fromMessage = "b".repeat(40);
+
+  assert.equal(
+    findSourceCommit({
+      sourceFileContent: JSON.stringify({ commit: fromFile }),
+      commitMessage: `sync: update DON delivery bundle [skip ci] ${fromMessage}`,
+    }),
+    fromFile,
+  );
+});
+
+test("findSourceCommit falls back to a SHA in the commit message", async () => {
+  const { findSourceCommit } = await loadModule();
+  const sha = "0123456789abcdef0123456789abcdef01234567";
+
+  assert.equal(
+    findSourceCommit({
+      sourceFileContent: null,
+      commitMessage: `sync: update DON delivery bundle [skip ci] ${sha}\n`,
+    }),
+    sha,
+  );
+  assert.equal(
+    findSourceCommit({ sourceFileContent: null, commitMessage: "sync" }),
+    null,
+  );
+});
+
+test("findSourceCommit ignores values in source.json that are not a SHA", async () => {
+  const { findSourceCommit } = await loadModule();
+
+  for (const sourceFileContent of [
+    JSON.stringify({ commit: "javascript:alert(1)" }),
+    JSON.stringify({ commit: "abc1234" }),
+    "{not json",
+  ]) {
+    assert.equal(
+      findSourceCommit({ sourceFileContent, commitMessage: "" }),
+      null,
+    );
   }
 });

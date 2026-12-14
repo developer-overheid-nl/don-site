@@ -14,7 +14,8 @@ Per initiatief:
 <slug>/
   docs/<slug>/          markdown zoals de partner hem levert
   static/img/<slug>/    afbeeldingen, als de bundel die heeft
-  provenance.json       repository, branch en commit van deze versie
+  provenance.json       bron uit het register, commit van de bundel en
+                        commit in de bronrepo (sourceCommit) van deze versie
 ```
 
 Is er voor een initiatief nog geen snapshot, dan faalt de build zodra de

@@ -20,9 +20,13 @@ import {
  * DocBreadcrumbs wordt gedeeld door DocItem en ApiItem, dus dit werkt ook op de
  * OpenAPI-referentiepagina's.
  *
- * Daarnaast de commit waaruit deze versie komt, zodat lezer en partner kunnen
- * nagaan wat er live staat. Staat er een snapshot, dan zeggen we dat erbij: de
- * nieuwste versie van de partner brak dan de build.
+ * Daarnaast de commit in de bronrepo waaruit deze versie komt, zodat lezer en
+ * partner kunnen nagaan wat er live staat. Niet de commit van de bundel: die is
+ * bij MijnServices een orphan commit die bij de volgende sync verdwijnt. Levert
+ * de partner geen broncommit mee, dan tonen we geen versie.
+ *
+ * Staat er een snapshot, dan zeggen we dat erbij: de nieuwste versie van de
+ * partner brak dan de build.
  */
 export default function InitiativeProvenance(): React.ReactNode {
   const { siteConfig } = useDocusaurusContext();
@@ -37,24 +41,30 @@ export default function InitiativeProvenance(): React.ReactNode {
   }
 
   const { provenance, source } = initiative;
+  const sourceCommit = provenance?.sourceCommit;
+  const isSnapshot = provenance?.origin === "snapshot";
 
   return (
     <div className="initiative-provenance">
       <span className="initiative-provenance__name">{initiative.name}</span>{" "}
       <span>wordt beheerd door {initiative.owner}.</span>
-      {provenance && (
+      {sourceCommit && (
         <>
           {" "}
           <span>
             Versie{" "}
-            <a
-              href={`https://github.com/${source.repository}/tree/${provenance.commit}`}
-            >
-              <code>{provenance.commit.slice(0, 7)}</code>
+            <a href={source.commitUrl.replace("{commit}", sourceCommit)}>
+              <code>{sourceCommit.slice(0, 7)}</code>
             </a>
-            {provenance.origin === "snapshot"
-              ? ", een eerdere versie: de nieuwste kon niet worden gepubliceerd."
-              : "."}
+            .
+          </span>
+        </>
+      )}
+      {isSnapshot && (
+        <>
+          {" "}
+          <span>
+            Dit is een eerdere versie: de nieuwste kon niet worden gepubliceerd.
           </span>
         </>
       )}

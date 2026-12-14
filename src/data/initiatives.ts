@@ -22,10 +22,18 @@ export type Initiative = {
   /**
    * Waar de delivery bundle staat: een branch met docs/<slug>/ en optioneel
    * static/img/<slug>/. De build haalt bij elke run de nieuwste versie op.
+   * Volledige URL's, zodat dit werkt voor elke git-host (GitHub, GitLab,
+   * Forgejo) zonder kennis van hun URL-schema in de code.
    */
   source: {
-    repository: string;
+    /** Clone-URL over https, bijvoorbeeld https://gitlab.com/groep/repo.git. */
+    gitUrl: string;
     branch: string;
+    /**
+     * Link naar een commit in de bronrepo, met {commit} als plek voor de SHA.
+     * GitHub: .../commit/{commit}; GitLab: .../-/commit/{commit}.
+     */
+    commitUrl: string;
   };
   /** Basis-URL voor "Iets aan dit artikel verbeteren?". */
   editBaseUrl: string;
@@ -40,7 +48,14 @@ export type Initiative = {
  */
 export type InitiativeProvenance = {
   origin: "latest" | "snapshot";
+  /** Commit van de delivery bundle zelf. */
   commit: string;
+  /**
+   * Commit in de bronrepo waaruit de bundel is gegenereerd, of null als de
+   * partner die niet meelevert. Een bundelcommit kan verdwijnen (een orphan
+   * commit die bij de volgende sync wordt vervangen); deze blijft bestaan.
+   */
+  sourceCommit: string | null;
 };
 
 export type InitiativeWithProvenance = Initiative & {

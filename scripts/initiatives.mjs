@@ -7,6 +7,10 @@
  *   docs/<slug>/          markdown, _category_.json en eventuele assets
  *   static/img/<slug>/    optioneel; afbeeldingen die als /img/<slug>/... worden
  *                         gerefereerd
+ *   source.json           optioneel; { "commit": "<sha>" }: de commit in de
+ *                         bronrepo waaruit de bundel is gegenereerd. De site
+ *                         toont die als herkomst, met source.commitUrl uit het
+ *                         register.
  *
  * Bij elke build halen we de nieuwste versie op. Breekt die de build, dan valt
  * alleen het initiatief dat de fout veroorzaakt terug op zijn snapshot in
@@ -56,21 +60,56 @@ export function snapshotDirectory(slug, root = PROJECT_ROOT) {
   return join(root, SNAPSHOT_ROOT, slug);
 }
 
-/** Commit van de snapshot, of null als er (nog) geen snapshot is. */
-export function readSnapshotCommit(slug, root = PROJECT_ROOT) {
+/** provenance.json van de snapshot, of null als er (nog) geen snapshot is. */
+export function readSnapshotProvenance(slug, root = PROJECT_ROOT) {
   const file = join(snapshotDirectory(slug, root), PROVENANCE_FILE);
   if (!existsSync(file)) {
     return null;
   }
-  return JSON.parse(readFileSync(file, "utf8")).commit ?? null;
+  return JSON.parse(readFileSync(file, "utf8"));
+}
+
+/** Commit van de snapshot, of null als er (nog) geen snapshot is. */
+export function readSnapshotCommit(slug, root = PROJECT_ROOT) {
+  return readSnapshotProvenance(slug, root)?.commit ?? null;
+}
+
+/** Een volledige git-SHA: SHA-1 (40 tekens) of SHA-256 (64 tekens). */
+const COMMIT_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+const COMMIT_SHA_IN_TEXT = /\b(?:[0-9a-f]{64}|[0-9a-f]{40})\b/;
+
+/**
+ * De commit in de bronrepo waaruit een bundel is gegenereerd, of null.
+ *
+ * Eerst source.json uit de bundel. Ontbreekt dat, dan de eerste volledige SHA in
+ * het commitbericht van de bundel: MijnServices zet die daar nu in ("sync:
+ * update DON delivery bundle [skip ci] <sha>"). Dat is een overgangsoplossing;
+ * het formaat van een commitbericht ligt niet vast.
+ *
+ * Alleen een geldige SHA telt. De site bouwt er een link mee, dus een
+ * willekeurige waarde van de partner komt niet op de pagina.
+ */
+export function findSourceCommit({ sourceFileContent, commitMessage }) {
+  if (sourceFileContent !== null) {
+    try {
+      const commit = JSON.parse(sourceFileContent).commit;
+      if (typeof commit === "string" && COMMIT_SHA.test(commit)) {
+        return commit;
+      }
+    } catch (e) {
+      warn(`source.json is geen geldige JSON: ${e.message}`);
+    }
+  }
+  return commitMessage.match(COMMIT_SHA_IN_TEXT)?.[0] ?? null;
 }
 
 /**
- * Haalt de nieuwste bundel op met een shallow clone. Geeft de map en de commit
- * terug; gooit bij een netwerkfout of een bundel zonder docs/<slug>/.
+ * Haalt de nieuwste bundel op met een shallow clone. Geeft de map, de commit van
+ * de bundel en de commit in de bronrepo (of null) terug; gooit bij een
+ * netwerkfout of een bundel zonder docs/<slug>/.
  */
 export async function fetchLatestBundle(initiative) {
-  const { repository, branch } = initiative.source;
+  const { gitUrl, branch } = initiative.source;
   const directory = mkdtempSync(
     join(tmpdir(), `initiative-${initiative.slug}-`),
   );
@@ -90,23 +129,32 @@ export async function fetchLatestBundle(initiative) {
         "--single-branch",
         "--branch",
         branch,
-        `https://github.com/${repository}.git`,
+        gitUrl,
         directory,
       ],
       options,
     );
     const { stdout } = await execFileAsync(
       "git",
-      ["-C", directory, "rev-parse", "HEAD"],
+      ["-C", directory, "log", "-1", "--format=%H%n%B"],
       options,
     );
+    const [commit, ...messageLines] = stdout.split("\n");
 
     if (!existsSync(join(directory, "docs", initiative.slug))) {
       throw new Error(
-        `${repository}#${branch} bevat geen docs/${initiative.slug}/`,
+        `${gitUrl}#${branch} bevat geen docs/${initiative.slug}/`,
       );
     }
-    return { directory, commit: stdout.trim() };
+
+    const sourceFile = join(directory, "source.json");
+    const sourceCommit = findSourceCommit({
+      sourceFileContent: existsSync(sourceFile)
+        ? readFileSync(sourceFile, "utf8")
+        : null,
+      commitMessage: messageLines.join("\n"),
+    });
+    return { directory, commit: commit.trim(), sourceCommit };
   } catch (e) {
     rmSync(directory, { recursive: true, force: true });
     throw e;
@@ -118,7 +166,7 @@ export async function fetchLatestBundle(initiative) {
  * Markdown en afbeeldingen gaan altijd samen, zodat ze van dezelfde commit zijn.
  */
 export function installBundle(
-  { slug, bundleDirectory, origin, commit },
+  { slug, bundleDirectory, origin, commit, sourceCommit = null },
   root = PROJECT_ROOT,
 ) {
   const contentTarget = join(root, CONTENT_ROOT, slug);
@@ -136,14 +184,14 @@ export function installBundle(
 
   writeFileSync(
     join(contentTarget, ".provenance.json"),
-    `${JSON.stringify({ origin, commit }, null, 2)}\n`,
+    `${JSON.stringify({ origin, commit, sourceCommit }, null, 2)}\n`,
     "utf8",
   );
 }
 
 /** Legt een bundel vast als nieuwe snapshot: alleen de delen die we gebruiken. */
 export function writeSnapshot(
-  { initiative, bundleDirectory, commit },
+  { initiative, bundleDirectory, commit, sourceCommit = null },
   root = PROJECT_ROOT,
 ) {
   const { slug, source } = initiative;
@@ -162,7 +210,7 @@ export function writeSnapshot(
 
   writeFileSync(
     join(target, PROVENANCE_FILE),
-    `${JSON.stringify({ ...source, commit }, null, 2)}\n`,
+    `${JSON.stringify({ ...source, commit, sourceCommit }, null, 2)}\n`,
     "utf8",
   );
 }

@@ -22,6 +22,7 @@ import {
   installBundle,
   readInitiatives,
   readSnapshotCommit,
+  readSnapshotProvenance,
   snapshotDirectory,
   writeSnapshot,
 } from "./initiatives.mjs";
@@ -81,6 +82,10 @@ try {
             : snapshotDirectory(slug),
         origin: choice.origin,
         commit: choice.commit,
+        sourceCommit:
+          choice.origin === "latest"
+            ? choice.sourceCommit
+            : readSnapshotProvenance(slug)?.sourceCommit,
       }),
     runBuild: runDocusaurusBuild,
   });
@@ -101,6 +106,7 @@ try {
         initiative,
         bundleDirectory: choice.directory,
         commit: choice.commit,
+        sourceCommit: choice.sourceCommit,
       });
       console.log(
         `[initiatives] ${
