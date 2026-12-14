@@ -2,8 +2,15 @@
 // import docusaurusTheme from "./src/utils/prismLight";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
+import {
+  findInitiativeForPath,
+  initiatives,
+  INITIATIVES_BASE_PATH,
+  type InitiativeProvenance,
+  type InitiativeWithProvenance,
+} from "./src/data/initiatives";
 import remarkDirectiveSugar from "remark-directive-sugar";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { resolve } from "path";
 import "dotenv/config";
 
@@ -17,6 +24,26 @@ function loadRedirectsFromCsv(): Array<{ from: string; to: string }> {
       const [from, to] = line.split(",");
       return { from: from.trim(), to: to.trim() };
     });
+}
+
+/**
+ * Voegt per initiatief de versie toe die scripts/initiatives.mjs heeft
+ * neergezet, zodat de pagina kan tonen welke commit er live staat. Null als de
+ * content nog niet is opgehaald.
+ */
+function readInitiativesWithProvenance(): InitiativeWithProvenance[] {
+  return initiatives.map((initiative) => {
+    const file = resolve(
+      __dirname,
+      "initiatieven",
+      initiative.slug,
+      ".provenance.json",
+    );
+    const provenance = existsSync(file)
+      ? (JSON.parse(readFileSync(file, "utf-8")) as InitiativeProvenance)
+      : null;
+    return { ...initiative, provenance };
+  });
 }
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
@@ -76,6 +103,8 @@ const config: Config & {
   title: "developer.overheid.nl",
   customFields: {
     siteName: "developer.overheid.nl",
+    // Register van gehoste initiatieven; zie src/data/initiatives.ts.
+    initiatives: readInitiativesWithProvenance(),
     discourseCommentsInBlog: false,
     // Exposed to the browser via @generated/docusaurus.config for client modules.
     piwikPro: {
@@ -148,11 +177,64 @@ const config: Config & {
       onBrokenMarkdownImages: "throw",
     },
   },
-  themes: ["@docusaurus/theme-mermaid", "docusaurus-theme-search-typesense"],
+  // Afbeeldingen van gehoste initiatieven; scripts/initiatives.mjs zet ze daar
+  // samen met de markdown neer, zodat beide van dezelfde commit zijn.
+  staticDirectories: ["static", ".initiatives/static"],
+
+  themes: [
+    "@docusaurus/theme-mermaid",
+    "docusaurus-theme-openapi-docs",
+    "docusaurus-theme-search-typesense",
+  ],
   plugins: [
     "./plugins/content-type-index.js",
     "./plugins/llms-txt.js",
     "./plugins/plugin-piwik-pro.ts",
+    [
+      "@docusaurus/plugin-content-docs",
+      {
+        id: "initiatieven",
+        path: "initiatieven",
+        routeBasePath: "initiatieven",
+        sidebarPath: "./sidebarsInitiatives.ts",
+        // De index is al de ingang van de categorie; niet nog eens als los item.
+        sidebarItemsGenerator: async ({
+          defaultSidebarItemsGenerator,
+          ...args
+        }) => {
+          const items = await defaultSidebarItemsGenerator(args);
+          return items.filter(
+            (item) =>
+              !(
+                item.type === "doc" &&
+                (item.id === "index" || item.id.endsWith("/index"))
+              ),
+          );
+        },
+        // Alleen deze sectie rendert OpenAPI-referentiepagina's; de kennisbank
+        // blijft de standaard DocItem gebruiken.
+        docItemComponent: "@theme/ApiItem",
+        /**
+         * De eerste map onder de contentroot is de slug van het initiatief.
+         * Daarmee wijst "Iets aan dit artikel verbeteren?" naar de repo van de
+         * owner in plaats van naar de siterepo.
+         */
+        editUrl: ({ docPath }: { docPath: string }) => {
+          // Dezelfde vraag als in EditThisPage: bij welk initiatief hoort deze
+          // pagina? Daarom dezelfde helper, met docPath omgezet naar het pad
+          // zoals de bezoeker het ziet.
+          const initiative = findInitiativeForPath(
+            `${INITIATIVES_BASE_PATH}/${docPath}`,
+          );
+          if (!initiative) {
+            // De overzichtspagina is wel van ons en hoort naar onze eigen repo.
+            return `https://github.com/developer-overheid-nl/don-site/tree/main/initiatieven/${docPath}`;
+          }
+          const remainingPath = docPath.slice(initiative.slug.length + 1);
+          return `${initiative.editBaseUrl}${remainingPath}`;
+        },
+      },
+    ],
     [
       "./plugins/markdown-source-no-ui.js",
       {
@@ -216,6 +298,7 @@ const config: Config & {
             "./node_modules/@rijkshuisstijl-community/components-css/dist/index.css",
             "./node_modules/@rijkshuisstijl-community/design-tokens/dist/index.css",
             "./src/css/custom.css",
+            "./src/css/initiatives.css",
             "./node_modules/a11y-syntax-highlighting/dist/prism/a11y-light.min.css",
           ],
         },
@@ -224,6 +307,11 @@ const config: Config & {
   ],
 
   themeConfig: {
+    api: {
+      schemaExpansion: {
+        default: 1,
+      },
+    },
     docs: {
       sidebar: {
         autoCollapseCategories: true,
@@ -298,6 +386,7 @@ const config: Config & {
           target: "_self",
         },
         { to: "/blog", label: "Blog", position: "left" },
+        { to: "/initiatieven", label: "Initiatieven", position: "left" },
         {
           href: "https://data.overheid.nl",
           label: "Open Data",
