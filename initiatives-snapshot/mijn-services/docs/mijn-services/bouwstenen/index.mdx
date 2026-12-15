@@ -1,0 +1,166 @@
+---
+sidebar_position: 0
+sidebar_label: Bouwstenen
+---
+
+import DocCardList from "@theme/DocCardList";
+
+# Bouwstenen
+
+Een bouwsteen binnen MijnServices beschrijft een herkenbaar onderdeel van publieke
+dienstverlening vanuit het perspectief van de inwoner of ondernemer. Elke bouwsteen
+bevat het bijbehorende interactiepatroon (hoe de interactie verloopt en welke handelingen
+mogelijk zijn) én het functionele informatiemodel (welke begrippen, statussen en gegevens
+betekenisvol zijn).
+
+De [generieke klantroute](../klantreis-en-principes/index.md#generieke-klantroute)
+laat zien welke interacties in een klantreis kunnen terugkeren. Bouwstenen werken
+zulke interacties uit als herbruikbare onderdelen. Zo ondersteunt MijnZaken het
+volgen van de voortgang van een aanvraag en MijnTaken het uitvoeren van een
+gevraagde handeling. Een klantreis kan meerdere bouwstenen combineren; een
+bouwsteen kan in verschillende situaties of fasen relevant zijn. De klantroute
+schrijft daarbij geen vaste volgorde voor.
+
+Voor alle bouwstenen kan [wet- en regelgeving](../architectuur-en-standaarden/index.md#single-digital-gateway-sdg),
+zoals de SDG, relevant zijn. De toepasselijkheid hangt af van de dienstverlening.
+
+Vanuit de bouwsteen wordt de uitwerking verder geconcretiseerd in kanalen (zoals
+schermprofielen in de mijnomgeving), de Interactie API en aansluitprofielen naar
+bronsystemen.
+
+Hieronder vindt u het overzicht van de bouwstenen die in deze documentatie zijn
+uitgewerkt.
+
+<DocCardList />
+
+## Van bouwsteen naar interactie
+
+Een bouwsteen beschrijft wat inwoners en ondernemers kunnen weten, doen of
+volgen, niet een voorgeschreven scherm, menu-item of gebruikerslabel. Namen zoals
+MijnZaken en MijnTaken zijn namen voor de bouwstenen in deze documentatie; ze
+hoeven niet zichtbaar te zijn voor de gebruiker.
+
+Kanalen kunnen bouwstenen op verschillende manieren combineren en presenteren.
+Een mijnomgeving kan bijvoorbeeld de voortgang van een aanvraag en een
+openstaande actie samen tonen, terwijl een medewerker dezelfde interacties aan
+de balie ondersteunt. Ontwerpers kunnen verschillende weergaven en woorden
+uitproberen en met gebruikers toetsen, zolang de interactie begrijpelijk en
+toegankelijk blijft en de benodigde handelingen mogelijk zijn.
+
+## Kernmodel begrippen
+
+Elke bouwsteen is opgebouwd uit een aantal begrippen en bevat één kernbegrip. De kernbegrippen zijn ook onderling met elkaar verbonden en worden in onderstaand kernmodel van begrippen in relatiegebracht.
+
+```mermaid
+---
+config:
+  layout: elk
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    direction TB
+
+    class GESPREK
+    class KLANTCONTACT
+    class ZAAK
+    class BESLUIT
+    class VERZOEK
+    class PRODUCT
+    class BERICHT
+    class TAAK
+    class PLAN
+    class ACTOR
+    class AGENDA_AFSPRAAK["AGENDA-AFSPRAAK"]
+    class PARTIJ
+    class GEGEVENSPROFIEL
+
+    link ZAAK "mijn-zaken/" "Ga naar MijnZaken"
+    link BERICHT "mijn-berichten/" "Ga naar MijnBerichten"
+    link TAAK "mijn-taken/" "Ga naar MijnTaken"
+
+    %% GESPREK
+    GESPREK --> ZAAK : betreft
+    GESPREK --> BESLUIT : betreft
+    GESPREK --> VERZOEK : betreft
+    GESPREK --> PRODUCT : betreft
+    GESPREK --> BERICHT : betreft
+    GESPREK --> TAAK : betreft
+    GESPREK --> PLAN : betreft
+    GESPREK --> AGENDA_AFSPRAAK : betreft
+    GESPREK --> ACTOR : is met
+    GESPREK --> PARTIJ : is met
+
+    %% KLANTCONTACT
+    KLANTCONTACT --> GESPREK : betreft
+    KLANTCONTACT --> ZAAK : betreft
+    KLANTCONTACT --> BESLUIT : betreft
+    KLANTCONTACT --> VERZOEK : betreft
+    KLANTCONTACT --> PRODUCT : betreft
+    KLANTCONTACT --> BERICHT : betreft
+    KLANTCONTACT --> TAAK : betreft
+    KLANTCONTACT --> PLAN : betreft
+    KLANTCONTACT --> ACTOR : is met
+    KLANTCONTACT --> PARTIJ : is met
+
+    %% ZAAK
+    BESLUIT --> ZAAK : is uitkomst van
+    PRODUCT --> ZAAK : is geleverd vanuit
+    ZAAK --> VERZOEK : betreft behandeling van
+    ZAAK --> PLAN : is onderdeel van
+    ZAAK --> ACTOR : wordt behandeld door
+    ZAAK --> PARTIJ : heeft als belanghebbende
+    ZAAK --> PARTIJ : heeft als initiator
+
+    %% VERZOEK
+    VERZOEK --> PRODUCT : betreft levering van
+    VERZOEK --> PARTIJ : is ingediend door
+    VERZOEK --> PARTIJ : heeft als belanghebbende
+    VERZOEK --> ACTOR : wordt behandeld door
+
+    %% PRODUCT
+    PRODUCT --> PARTIJ : is geleverd aan
+
+    %% BERICHT
+    BERICHT --> BESLUIT : betreft
+    BERICHT --> ACTOR : is verzonden door
+    BERICHT --> PARTIJ : is bestemd voor
+
+    %% TAAK
+    TAAK --> ZAAK : hoort bij
+    TAAK --> PRODUCT : hoort bij
+    TAAK --> PLAN : hoort bij
+    TAAK --> ACTOR : wordt behandeld door
+    TAAK --> PARTIJ : wordt uitgevoerd door
+
+    %% PLAN
+    PLAN --> ACTOR : wordt behandeld door
+    PLAN --> PARTIJ : heeft
+
+    %% AGENDA-AFSPRAAK
+    AGENDA_AFSPRAAK --> ZAAK : betreft
+    AGENDA_AFSPRAAK --> PRODUCT : betreft
+    AGENDA_AFSPRAAK --> PLAN : betreft
+    AGENDA_AFSPRAAK --> ACTOR : is met
+    AGENDA_AFSPRAAK --> PARTIJ : is met
+
+    %% GEGEVENSPROFIEL
+    GEGEVENSPROFIEL --> PARTIJ : hoort bij
+    GEGEVENSPROFIEL --> ACTOR : wordt gebruikt door
+```
+&nbsp;
+| Begrip | Definitie |
+| --- | --- |
+| **ACTOR**| Iets dat of iemand die voor de overheidsorganisatie werkzaamheden uitvoert. |
+| **AGENDA-AFSPRAAK**| Een gepland contactmoment waarop er een gesproken interactie plaatsvindt tussen een burger, bedrijf of instelling en een overheidsorganisatie. |
+| **BERICHT**| Digitale post dat een overheidsorganisatie naar een burger, bedrijf of instelling stuurt, waarin informatie en/of documenten worden aangeboden die de burger, het bedrijf of de instelling in de persoonlijke digitale postbus ontvangt. |
+| **BESLUIT**| Een schriftelijke beslissing van een bestuursorgaan, inhoudende een publiekrechtelijke rechtshandeling. |
+| **GEGEVENSPROFIEL**| Contactgegevens en persoonsgegevens die gezamenlijk een individu of organisatie identificeren en beschrijven, en die wordt gebruikt voor communicatie in de dienstverlening. |
+| **GESPREK**| Een digitale dialoog tussen een burger, bedrijf of instelling en (een) overheidsorganisatie(s). |
+| **KLANTCONTACT**| Contactmoment tussen een burger, bedrijf of instelling en een overheidsorganisatie dat werkelijk heeft plaatsgevonden. |
+| **PARTIJ**|	Persoon of organisatie waarmee de overheidsorganisatie een relatie heeft. |
+| **PLAN**|	Een gestructureerde en vastgelegde beschrijving van doelen, keuzes, activiteiten en middelen, waarin wordt uitgewerkt wat de burger wil bereiken, hoe dat gebeurt, wanneer en met welke inzet. |
+| **PRODUCT**| Iets wat wordt voortgebracht en een concrete of herkenbare waarde heeft voor een burger, bedrijf, instelling of andere overheidsorganisatie. |
+| **TAAK**|	Een welomschreven en afgebakende hoeveelheid werk dat iemand doet of moet doen, horende bij een ZAAK of betrekking hebbende op een PRODUCT. |
+| **VERZOEK**| Een tot een overheidsorganisatie gerichte vraag of aanspraak om een bepaalde beslissing, handeling of reactie te verkrijgen. |
+| **ZAAK**| Een samenhangende hoeveelheid werk met een welgedefinieerde aanleiding en een welgedefinieerd eindresultaat, waarvan kwaliteit en doorlooptijd bewaakt moeten worden. |
