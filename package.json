@@ -1,12 +1,12 @@
 {
   "name": "@developer-overheid-nl/website",
-  "version": "2.1.0",
+  "version": "2.5.0",
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "npm-run-all start:*",
+    "start": "npm-run-all content:fetch start:*",
     "start:docusaurus": "docusaurus start",
-    "build": "npm-run-all build:*",
+    "build": "node scripts/build-site.mjs",
     "build:docusaurus": "docusaurus build",
     "index:typesense": "node scripts/index-markdown-typesense.mjs",
     "swizzle": "docusaurus swizzle",
@@ -21,7 +21,8 @@
     "check:links": "linkinator build --config ./linkinator.config.json",
     "test": "node --test scripts/*.test.js",
     "lint:typecheck": "tsc --noEmit",
-    "lint": "npm-run-all lint:*"
+    "lint": "npm-run-all lint:*",
+    "content:fetch": "node scripts/fetch-initiatives.mjs"
   },
   "dependencies": {
     "@axe-core/webdriverjs": "4.13.0",
@@ -41,6 +42,8 @@
     "client": "link:@docusaurus/plugin-content-docs/client",
     "clsx": "2.1.1",
     "docusaurus-markdown-source-plugin": "2.2.5",
+    "docusaurus-plugin-openapi-docs": "5.2.0",
+    "docusaurus-theme-openapi-docs": "5.2.0",
     "docusaurus-theme-search-typesense": "0.27.0",
     "dotenv": "17.4.2",
     "focus-trap-react": "12.0.3",
@@ -82,7 +85,7 @@
     ]
   },
   "engines": {
-    "node": ">=24.12"
+    "node": ">=24.22.3"
   },
   "packageManager": "pnpm@10.34.5+sha512.a4ee05f2f73658255bd6a89859c065a45c28a57daefae2c893a168ee2b73168c37b91e83e57ea67654ad03f03031746430e8bce38e362e042605fb8abc80192e"
 }

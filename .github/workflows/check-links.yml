@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
@@ -27,14 +29,16 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.12
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Via pnpm build: zonder de content van initiatieven faalt de build op
+      # broken links vanaf /initiatieven.
       - name: Build Docusaurus site
-        run: pnpm build:docusaurus
+        run: pnpm build
 
       - name: Check links
         id: links
