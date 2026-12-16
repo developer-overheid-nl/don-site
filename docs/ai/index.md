@@ -15,10 +15,10 @@ In dit thema staan de conventies en protocollen die daarbij horen, en een
 tutorial om zelf een plugin te bouwen. Het gaat over het gereedschap eromheen,
 niet over de modellen zelf.
 
-:::info[Plugins voor je AI-assistent]
+:::info[Skills voor je AI-assistent]
 
-De plugins die wij beschikbaar stellen staan in
-[Beschikbare plugins](./skills-plugins-en-marketplaces/plugins.md), samen met de
+Beschikbare skills en plugins staan in het
+[skills-register](https://skills.developer.overheid.nl), samen met de
 installatie-instructies per assistent.
 
 :::

@@ -70,7 +70,8 @@ beheerder van de onderliggende standaard hem heeft beoordeeld.
 
 ## Verder lezen
 
-- [Beschikbare plugins](./plugins.md): de catalogus en hoe je installeert
-- [Verantwoording en voorbehouden](./verantwoording.md): wat je er wel en niet
+- [Skills-register](https://skills.developer.overheid.nl): beschikbare skills en
+  hoe je ze installeert
+- [Verantwoording en voorbehouden](../verantwoording.md): wat je er wel en niet
   van mag verwachten
 - [Bouw zelf een AI-plugin](../tutorials/bouw-een-plugin.md)

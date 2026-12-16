@@ -193,11 +193,11 @@ const tiles: GridTile[] = [
         label: "Skills, plugins en marketplaces",
       },
       {
-        link: "/kennisbank/ai/skills-plugins-en-marketplaces/plugins",
-        label: "Beschikbare plugins",
+        link: "https://skills.developer.overheid.nl",
+        label: "Skills-register",
       },
       {
-        link: "/kennisbank/ai/skills-plugins-en-marketplaces/verantwoording",
+        link: "/kennisbank/ai/verantwoording",
         label: "Verantwoording",
       },
       {
