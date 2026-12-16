@@ -7,7 +7,6 @@ sidebar_custom_props:
   icon: /img/mijn-services/icons/mijn-taken.svg
 ---
 
-import ModelWeergave from '../../\_model/ModelWeergave';
 
 # MijnTaken
 
@@ -95,7 +94,47 @@ Onderstaand model toont de onderlinge relaties tussen de verschillende begrippen
 
 De begrippen sluiten aan bij het woordgebruik en de informatiemodellen binnen overheidsorganisaties. Ze beschrijven de betekenis aan de organisatiekant; in communicatie met inwoners en ondernemers kan een begrijpelijker benaming passender zijn.
 
-<ModelWeergave weergave="mijn-taken" />
+```mermaid
+---
+config:
+  layout: elk
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+direction TB
+class taak["TAAK"]
+class gesprek["GESPREK"]
+class klantcontact["KLANTCONTACT"]
+class taakstatus["TAAKSTATUS"]
+class product["PRODUCT"]
+class zaak["ZAAK"]
+class informatieobject["INFORMATIEOBJECT"]
+class actor["ACTOR"]
+class partij["PARTIJ"]
+link taak "/initiatieven/mijn-services/bouwstenen/mijn-taken/" "Ga naar MijnTaken"
+link zaak "/initiatieven/mijn-services/bouwstenen/mijn-zaken/" "Ga naar MijnZaken"
+gesprek --> taak : betreft
+klantcontact --> taak : betreft
+taak --> taakstatus : heeft
+taak --> product : hoort bij
+taak --> zaak : hoort bij
+taak --> informatieobject : heeft
+taak --> actor : wordt behandeld door
+taak --> partij : wordt uitgevoerd door
+```
+
+| Begrip | Definitie |
+| --- | --- |
+| **ACTOR** | Iets dat of iemand die voor de overheidsorganisatie werkzaamheden uitvoert. |
+| **GESPREK** | Een digitale dialoog tussen een burger, bedrijf of instelling en (een) overheidsorganisatie(s). |
+| **INFORMATIEOBJECT** | Geheel van gegevens met een eigen identiteit ongeacht zijn vorm, met de bijbehorende metadata ontvangen of opgemaakt door een natuurlijke en/of rechtspersoon bij de uitvoering van taken. |
+| **KLANTCONTACT** | Contactmoment tussen een burger, bedrijf of instelling en een overheidsorganisatie dat werkelijk heeft plaatsgevonden. |
+| **PARTIJ** | Persoon of organisatie waarmee de overheidsorganisatie een relatie heeft. |
+| **PRODUCT** | Iets wat wordt voortgebracht en een concrete of herkenbare waarde heeft voor een burger, bedrijf, instelling of andere overheidsorganisatie. |
+| **[TAAK](index.md)** | Een welomschreven en afgebakende hoeveelheid werk dat iemand doet of moet doen, horende bij een ZAAK of betrekking hebbende op een PRODUCT. |
+| **TAAKSTATUS** | Een aanduiding van de stand van zaken van een TAAK op basis van betekenisvol behaald resultaat voor de initiator van de TAAK. |
+| **[ZAAK](../mijn-zaken/index.md)** | Een samenhangende hoeveelheid werk met een welgedefinieerde aanleiding en een welgedefinieerd eindresultaat, waarvan kwaliteit en doorlooptijd bewaakt moeten worden. |
 
 ## Sequentiediagrammen
 

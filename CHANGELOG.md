@@ -1,5 +1,18 @@
 # @developer-overheid-nl/website
 
+## 2.6.0
+
+### Minor Changes
+
+- 942c77d: Add an initiatives section that hosts documentation from partner repositories, fetched fresh on every build with a per-initiative snapshot fallback
+- 7ea154e: Add the skills register to the main navigation.
+
+### Patch Changes
+
+- 28e36b7: Update initiative snapshots to the latest content that builds
+- 942c77d: Fix the contact email for MijnServices
+- 05a38c0: Maak duidelijk dat Logius de regels beheert
+
 ## 2.5.0
 
 ### Minor Changes

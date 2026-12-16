@@ -385,6 +385,12 @@ const config: Config & {
           position: "left",
           target: "_self",
         },
+        {
+          to: "https://skills.developer.overheid.nl",
+          label: "AI-skills",
+          position: "left",
+          target: "_self",
+        },
         { to: "/blog", label: "Blog", position: "left" },
         { to: "/initiatieven", label: "Initiatieven", position: "left" },
         {

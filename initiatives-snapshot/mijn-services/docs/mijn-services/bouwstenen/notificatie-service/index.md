@@ -7,7 +7,6 @@ sidebar_custom_props:
   icon: /img/mijn-services/icons/mijn-notificaties.svg
 ---
 
-import ModelWeergave from '../../\_model/ModelWeergave';
 
 ## Notifcatieservice
 
