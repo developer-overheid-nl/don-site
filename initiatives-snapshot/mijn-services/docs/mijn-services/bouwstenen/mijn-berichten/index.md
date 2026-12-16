@@ -5,7 +5,6 @@ sidebar_custom_props:
   icon: /img/mijn-services/icons/mijn-berichten.svg
 ---
 
-import ModelWeergave from '../../\_model/ModelWeergave';
 
 # MijnBerichten
 
@@ -140,7 +139,43 @@ Onderstaand model toont de onderlinge relaties tussen de verschillende begrippen
 
 De begrippen sluiten aan bij het woordgebruik en de informatiemodellen binnen overheidsorganisaties. Ze beschrijven de betekenis aan de organisatiekant; in communicatie met inwoners en ondernemers kan een begrijpelijker benaming passender zijn.
 
-<ModelWeergave weergave="mijn-berichten" />
+```mermaid
+---
+config:
+  layout: elk
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+direction TB
+class bericht["BERICHT"]
+class klantcontact["KLANTCONTACT"]
+class gesprek["GESPREK"]
+class berichttype["BERICHTTYPE"]
+class informatieobject["INFORMATIEOBJECT"]
+class besluit["BESLUIT"]
+class actor["ACTOR"]
+class partij["PARTIJ"]
+link bericht "/initiatieven/mijn-services/bouwstenen/mijn-berichten/" "Ga naar MijnBerichten"
+klantcontact --> bericht : betreft
+gesprek --> bericht : betreft
+bericht --> berichttype : is van
+bericht --> informatieobject : heeft
+bericht --> besluit : betreft
+bericht --> actor : is verzonden door
+bericht --> partij : is bestemd voor
+```
+
+| Begrip | Definitie |
+| --- | --- |
+| **ACTOR** | Iets dat of iemand die voor de overheidsorganisatie werkzaamheden uitvoert. |
+| **[BERICHT](index.md)** | Digitale post dat een overheidsorganisatie naar een burger, bedrijf of instelling stuurt, waarin informatie en/of documenten worden aangeboden die de burger, het bedrijf of de instelling in de persoonlijke digitale postbus ontvangt. |
+| **BERICHTTYPE** | Specificatie van vast te leggen informatie over een BERICHT. |
+| **BESLUIT** | Een schriftelijke beslissing van een bestuursorgaan, inhoudende een publiekrechtelijke rechtshandeling. |
+| **GESPREK** | Een digitale dialoog tussen een burger, bedrijf of instelling en (een) overheidsorganisatie(s). |
+| **INFORMATIEOBJECT** | Geheel van gegevens met een eigen identiteit ongeacht zijn vorm, met de bijbehorende metadata ontvangen of opgemaakt door een natuurlijke en/of rechtspersoon bij de uitvoering van taken. |
+| **KLANTCONTACT** | Contactmoment tussen een burger, bedrijf of instelling en een overheidsorganisatie dat werkelijk heeft plaatsgevonden. |
+| **PARTIJ** | Persoon of organisatie waarmee de overheidsorganisatie een relatie heeft. |
 
 ## Gerelateerd
 
