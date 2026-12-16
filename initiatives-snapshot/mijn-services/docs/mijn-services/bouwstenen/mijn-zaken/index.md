@@ -7,7 +7,6 @@ sidebar_custom_props:
   icon: /img/mijn-services/icons/mijn-zaken.svg
 ---
 
-import ModelWeergave from '../../\_model/ModelWeergave';
 
 # MijnZaken
 
@@ -142,7 +141,63 @@ Onderstaand model toont de onderlinge relaties tussen de verschillende begrippen
 
 De begrippen sluiten aan bij het woordgebruik en de informatiemodellen binnen overheidsorganisaties. Ze beschrijven de betekenis aan de organisatiekant; in communicatie met inwoners en ondernemers kan een begrijpelijker benaming passender zijn.
 
-<ModelWeergave weergave="mijn-zaken" />
+```mermaid
+---
+config:
+  layout: elk
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+direction TB
+class zaak["ZAAK"]
+class resultaat["RESULTAAT"]
+class besluit["BESLUIT"]
+class gesprek["GESPREK"]
+class klantcontact["KLANTCONTACT"]
+class zaaktype["ZAAKTYPE"]
+class verzoek["VERZOEK"]
+class taak["TAAK"]
+class informatieobject["INFORMATIEOBJECT"]
+class product["PRODUCT"]
+class actor["ACTOR"]
+class partij["PARTIJ"]
+class plan["PLAN"]
+class status["STATUS"]
+link zaak "/initiatieven/mijn-services/bouwstenen/mijn-zaken/" "Ga naar MijnZaken"
+link taak "/initiatieven/mijn-services/bouwstenen/mijn-taken/" "Ga naar MijnTaken"
+resultaat --> zaak : is bereikt bij afsluiting van
+besluit --> zaak : is uitkomst van
+gesprek --> zaak : betreft
+klantcontact --> zaak : betreft
+product --> zaak : is geleverd vanuit
+zaak --> status : heeft
+taak --> zaak : hoort bij
+zaak --> zaaktype : is van
+zaak --> verzoek : betreft behandeling van
+zaak --> informatieobject : heeft
+zaak --> actor : wordt behandeld door
+zaak --> partij : heeft als initiator
+zaak --> partij : heeft als belanghebbende
+zaak --> plan : is onderdeel van
+```
+
+| Begrip | Definitie |
+| --- | --- |
+| **ACTOR** | Iets dat of iemand die voor de overheidsorganisatie werkzaamheden uitvoert. |
+| **BESLUIT** | Een schriftelijke beslissing van een bestuursorgaan, inhoudende een publiekrechtelijke rechtshandeling. |
+| **GESPREK** | Een digitale dialoog tussen een burger, bedrijf of instelling en (een) overheidsorganisatie(s). |
+| **INFORMATIEOBJECT** | Geheel van gegevens met een eigen identiteit ongeacht zijn vorm, met de bijbehorende metadata ontvangen of opgemaakt door een natuurlijke en/of rechtspersoon bij de uitvoering van taken. |
+| **KLANTCONTACT** | Contactmoment tussen een burger, bedrijf of instelling en een overheidsorganisatie dat werkelijk heeft plaatsgevonden. |
+| **PARTIJ** | Persoon of organisatie waarmee de overheidsorganisatie een relatie heeft. |
+| **PLAN** | Een gestructureerde en vastgelegde beschrijving van doelen, keuzes, activiteiten en middelen, waarin wordt uitgewerkt wat de burger wil bereiken, hoe dat gebeurt, wanneer en met welke inzet. |
+| **PRODUCT** | Iets wat wordt voortgebracht en een concrete of herkenbare waarde heeft voor een burger, bedrijf, instelling of andere overheidsorganisatie. |
+| **RESULTAAT** | Een gedefinieerde, concrete uitkomst van een ZAAK zoals het verlenen of weigeren van een vergunning, een toekenning of een afwijzing, en is het het 'antwoord' op de aanleiding van die ZAAK. |
+| **STATUS** | Een aanduiding van de stand van zaken van een ZAAK op basis van betekenisvol behaald resultaat voor de initiator van de ZAAK. |
+| **[TAAK](../mijn-taken/index.md)** | Een welomschreven en afgebakende hoeveelheid werk dat iemand doet of moet doen, horende bij een ZAAK of betrekking hebbende op een PRODUCT. |
+| **VERZOEK** | Een tot een overheidsorganisatie gerichte vraag of aanspraak om een bepaalde beslissing, handeling of reactie te verkrijgen. |
+| **[ZAAK](index.md)** | Een samenhangende hoeveelheid werk met een welgedefinieerde aanleiding en een welgedefinieerd eindresultaat, waarvan kwaliteit en doorlooptijd bewaakt moeten worden. |
+| **ZAAKTYPE** | Specificatie van de wijze van besturing van, en vast te leggen informatie over een bedrijfsproces dat als zaak uitgevoerd wordt. |
 
 ## Gerelateerd
 
