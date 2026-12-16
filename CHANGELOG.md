@@ -1,5 +1,17 @@
 # @developer-overheid-nl/website
 
+## 3.0.0
+
+### Major Changes
+
+- e96febd: Replace the "Beschikbare plugins" article with the skills register and move the
+  accountability article up to `/kennisbank/ai/verantwoording`. The old URLs
+  redirect.
+
+### Patch Changes
+
+- c51ec9c: Update initiative snapshots to the latest content that builds
+
 ## 2.6.0
 
 ### Minor Changes
