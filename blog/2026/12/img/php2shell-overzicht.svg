@@ -1,0 +1,682 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 850 512"
+   role="img"
+   aria-labelledby="ov-title ov-desc"
+   version="1.1"
+   id="svg50"
+   sodipodi:docname="php2shell-overzicht.svg"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview50"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="1.606182"
+     inkscape:cx="454.18265"
+     inkscape:cy="264.29134"
+     inkscape:window-width="3440"
+     inkscape:window-height="1371"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="g50" />
+  <title
+     id="ov-title">Hoe PHP2Shell tot code-uitvoering leidt</title>
+  <desc
+     id="ov-desc">Een aanvaller stuurt een request en zet daarmee zijn payload in het geheugen (stap 1). Het geheugen loopt vol tot de limiet (stap 2): midden in een functie vraagt PHP om geheugen, springt het met een sprong terug naar het herstelpunt en slaat daarbij de opruimcode over, die de rode sprongpijl in het schema direct passeert. Doordat de opruimcode overgeslagen wordt, blijft halve data of een pointer naar vrijgegeven geheugen achter, met daarin de payload van de aanvaller (stap 3). PHP zelf of een volgend request in hetzelfde proces leest die achtergebleven data als geldig en voert de payload als code uit, gemarkeerd met het rode vlak &quot;malafide code uitgevoerd&quot; (stap 4). Een legenda legt de kleuren van de geheugenbalkjes uit, en onderaan staat dat dit allemaal in PHP zelf gebeurt, voordat de applicatie één regel draait.</desc>
+  <defs
+     id="defs3">
+    <marker
+       id="ov-arrow"
+       viewBox="0 0 8 8"
+       refX="7"
+       refY="4"
+       markerWidth="5"
+       markerHeight="5"
+       orient="auto-start-reverse">
+      <path
+         d="M0,0 L8,4 L0,8 z"
+         fill="#01689b"
+         id="path1" />
+    </marker>
+    <marker
+       id="ov-arrow-red"
+       viewBox="0 0 8 8"
+       refX="7"
+       refY="4"
+       markerWidth="5"
+       markerHeight="5"
+       orient="auto-start-reverse">
+      <path
+         d="M0,0 L8,4 L0,8 z"
+         fill="#d52b1e"
+         id="path2" />
+    </marker>
+<marker
+       id="ov-arrow-white"
+       viewBox="0 0 8 8"
+       refX="7"
+       refY="4"
+       markerWidth="5"
+       markerHeight="5"
+       orient="auto-start-reverse">
+      <path
+         d="M0,0 L8,4 L0,8 z"
+         fill="#ffffff"
+         id="path3" />
+    </marker>
+    <pattern
+       id="ov-payload"
+       width="6"
+       height="6"
+       patternUnits="userSpaceOnUse"
+       patternTransform="rotate(45)">
+      <rect
+         width="6"
+         height="6"
+         fill="#d52b1e"
+         id="rect2" />
+      <rect
+         width="3"
+         height="6"
+         fill="#f08a80"
+         id="rect3" />
+    </pattern>
+  </defs>
+  <g
+     font-family="RijksoverheidSansWebText, 'Segoe UI', Arial, sans-serif"
+     id="g50">
+    <rect
+       width="850"
+       height="512"
+       rx="16"
+       fill="#eef7fb"
+       id="rect4" />
+    <text
+       x="40"
+       y="50"
+       font-size="22"
+       font-weight="700"
+       fill="#0f172a"
+       id="text4">Hoe PHP2Shell tot code-uitvoering leidt</text>
+    <text
+       x="40"
+       y="74"
+       font-size="14"
+       fill="#475569"
+       id="text5">Een geheugentekort op het juiste moment, nog voordat de applicatie draait.</text>
+    <!-- 1: request met payload -->
+    <rect
+       x="40"
+       y="96"
+       width="170"
+       height="310"
+       rx="12"
+       fill="#ffffff"
+       stroke="#b3d2e1"
+       stroke-width="2"
+       id="rect5" />
+    <circle
+       cx="68"
+       cy="124"
+       r="14"
+       fill="#01689b"
+       id="circle5" />
+    <text
+       x="68"
+       y="129"
+       font-size="14"
+       font-weight="700"
+       fill="#ffffff"
+       text-anchor="middle"
+       id="text6">1</text>
+    <text
+       x="56"
+       y="174"
+       font-size="15"
+       font-weight="700"
+       fill="#1e293b"
+       id="text7">Request</text>
+    <text
+       x="56"
+       y="200"
+       font-size="12"
+       fill="#475569"
+       id="text8">Een aanvaller stuurt</text>
+    <text
+       x="56"
+       y="216"
+       font-size="12"
+       fill="#475569"
+       id="text9">een request met zijn</text>
+    <text
+       x="56"
+       y="232"
+       font-size="12"
+       fill="#475569"
+       id="text10">payload.</text>
+    <text
+       x="56"
+       y="316"
+       font-size="11"
+       fill="#475569"
+       id="text11">Geheugen</text>
+    <rect
+       x="56"
+       y="324"
+       width="138"
+       height="22"
+       rx="4"
+       fill="#ffffff"
+       id="rect11" />
+    <rect
+       x="56"
+       y="324"
+       width="35"
+       height="22"
+       fill="#45a288"
+       id="rect12" />
+    <rect
+       x="91"
+       y="324"
+       width="30"
+       height="22"
+       fill="url(#ov-payload)"
+       id="rect13" />
+    <rect
+       x="56"
+       y="324"
+       width="138"
+       height="22"
+       rx="4"
+       fill="none"
+       stroke="#94a3b8"
+       stroke-width="1.5"
+       id="rect14" />
+    <text
+       x="56"
+       y="362"
+       font-size="11"
+       font-weight="700"
+       fill="#a3221a"
+       id="text14">payload in geheugen</text>
+    <line
+       x1="214"
+       y1="250"
+       x2="236"
+       y2="250"
+       stroke="#01689b"
+       stroke-width="2.5"
+       marker-end="url(#ov-arrow)"
+       id="line14" />
+    <!-- 2: geheugen op, sprong slaat de opruimcode over -->
+    <rect
+       x="240"
+       y="96"
+       width="170"
+       height="310"
+       rx="12"
+       fill="#fdecea"
+       stroke="#d52b1e"
+       stroke-width="2"
+       id="rect15" />
+    <circle
+       cx="268"
+       cy="124"
+       r="14"
+       fill="#d52b1e"
+       id="circle15" />
+    <text
+       x="268"
+       y="129"
+       font-size="14"
+       font-weight="700"
+       fill="#ffffff"
+       text-anchor="middle"
+       id="text15">2</text>
+    <text
+       x="256"
+       y="174"
+       font-size="15"
+       font-weight="700"
+       fill="#1e293b"
+       id="text16">Geheugen op</text>
+    <rect
+       x="256"
+       y="192"
+       width="138"
+       height="26"
+       rx="4"
+       fill="#ffffff"
+       stroke="#01689b"
+       stroke-width="1.5"
+       id="rect16" />
+    <text
+       x="325"
+       y="209"
+       font-size="11"
+       fill="#1e293b"
+       text-anchor="middle"
+       id="text17">PHP vraagt om geheugen</text>
+    <rect
+       x="256"
+       y="232"
+       width="138"
+       height="26"
+       rx="4"
+       fill="#f1f5f9"
+       stroke="#94a3b8"
+       stroke-width="1.5"
+       stroke-dasharray="6 4"
+       id="rect17" />
+    <line
+       x1="325"
+       y1="221"
+       x2="325"
+       y2="282"
+       stroke="#d52b1e"
+       stroke-width="2.5"
+       marker-end="url(#ov-arrow-red)"
+       id="line17" />
+    <text
+       x="325"
+       y="249"
+       font-size="11"
+       fill="#64748b"
+       text-anchor="middle"
+       paint-order="stroke"
+       stroke="#f1f5f9"
+       stroke-width="4"
+       id="text18">opruimcode</text>
+    <rect
+       x="256"
+       y="284"
+       width="138"
+       height="26"
+       rx="4"
+       fill="#ffffff"
+       stroke="#01689b"
+       stroke-width="2"
+       id="rect18" />
+    <text
+       x="325"
+       y="301"
+       font-size="11"
+       font-weight="700"
+       fill="#1e293b"
+       text-anchor="middle"
+       id="text19">herstelpunt</text>
+    <text
+       x="256"
+       y="328"
+       font-size="11"
+       font-weight="700"
+       fill="#a3221a"
+       id="text20">opruimcode overgeslagen</text>
+    <text
+       x="256"
+       y="352"
+       font-size="11"
+       fill="#475569"
+       id="text21">Geheugen</text>
+    <rect
+       x="256"
+       y="360"
+       width="138"
+       height="22"
+       rx="4"
+       fill="#ffffff"
+       id="rect21" />
+    <rect
+       x="256"
+       y="360"
+       width="35"
+       height="22"
+       fill="#45a288"
+       id="rect22" />
+    <rect
+       x="291"
+       y="360"
+       width="30"
+       height="22"
+       fill="url(#ov-payload)"
+       id="rect23" />
+    <rect
+       x="321"
+       y="360"
+       width="73"
+       height="22"
+       fill="#45a288"
+       id="rect24" />
+    <rect
+       x="256"
+       y="360"
+       width="138"
+       height="22"
+       rx="4"
+       fill="none"
+       stroke="#d52b1e"
+       stroke-width="1.5"
+       id="rect25" />
+    <line
+        x1="264"
+        y1="371"
+        x2="380"
+        y2="371"
+        stroke="#ffffff"
+        stroke-width="2.5"
+        marker-end="url(#ov-arrow-white)"
+        id="line-white-2" />
+    <text
+       x="256"
+       y="398"
+       font-size="11"
+       font-weight="700"
+       fill="#a3221a"
+       id="text25">limiet bereikt</text>
+    <line
+       x1="414"
+       y1="250"
+       x2="436"
+       y2="250"
+       stroke="#01689b"
+       stroke-width="2.5"
+       marker-end="url(#ov-arrow)"
+       id="line25" />
+    <!-- 3: niet opgeruimd -->
+    <rect
+       x="440"
+       y="96"
+       width="170"
+       height="310"
+       rx="12"
+       fill="#fff4e5"
+       stroke="#e17000"
+       stroke-width="2"
+       stroke-dasharray="7 5"
+       id="rect26" />
+    <circle
+       cx="468"
+       cy="124"
+       r="14"
+       fill="#e17000"
+       id="circle26" />
+    <text
+       x="468"
+       y="129"
+       font-size="14"
+       font-weight="700"
+       fill="#ffffff"
+       text-anchor="middle"
+       id="text26">3</text>
+    <text
+       x="456"
+       y="174"
+       font-size="15"
+       font-weight="700"
+       fill="#1e293b"
+       id="text27">Niet opgeruimd</text>
+    <text
+       x="456"
+       y="200"
+       font-size="12"
+       fill="#475569"
+       id="text28">Er blijft halve data of</text>
+    <text
+       x="456"
+       y="216"
+       font-size="12"
+       fill="#475569"
+       id="text29">een pointer naar</text>
+    <text
+       x="456"
+       y="232"
+       font-size="12"
+       fill="#475569"
+       id="text30">vrijgegeven geheugen</text>
+    <text
+       x="456"
+       y="248"
+       font-size="12"
+       fill="#475569"
+       id="text31">achter.</text>
+    <text
+       x="456"
+       y="316"
+       font-size="11"
+       fill="#475569"
+       id="text32">Geheugen</text>
+    <rect
+       x="456"
+       y="324"
+       width="138"
+       height="22"
+       rx="4"
+       fill="#ffffff"
+       id="rect32" />
+    <rect
+       x="456"
+       y="324"
+       width="35"
+       height="22"
+       fill="#d9e8f0"
+       id="rect33" />
+    <rect
+       x="491"
+       y="324"
+       width="30"
+       height="22"
+       fill="url(#ov-payload)"
+       id="rect34" />
+    <rect
+       x="456"
+       y="324"
+       width="138"
+       height="22"
+       rx="4"
+       fill="none"
+       stroke="#94a3b8"
+       stroke-width="1.5"
+       id="rect35" />
+    <text
+       x="456"
+       y="362"
+       font-size="11"
+       font-weight="700"
+       fill="#a34f00"
+       id="text35">payload blijft staan</text>
+    <line
+       x1="614"
+       y1="250"
+       x2="636"
+       y2="250"
+       stroke="#01689b"
+       stroke-width="2.5"
+       marker-end="url(#ov-arrow)"
+       id="line35" />
+    <!-- 4: als geldig gelezen -->
+    <rect
+       x="640"
+       y="96"
+       width="170"
+       height="310"
+       rx="12"
+       fill="#ffffff"
+       stroke="#d52b1e"
+       stroke-width="2"
+       id="rect36" />
+    <circle
+       cx="668"
+       cy="124"
+       r="14"
+       fill="#d52b1e"
+       id="circle36" />
+    <text
+       x="668"
+       y="129"
+       font-size="14"
+       font-weight="700"
+       fill="#ffffff"
+       text-anchor="middle"
+       id="text36">4</text>
+    <text
+       x="656"
+       y="174"
+       font-size="14"
+       font-weight="700"
+       fill="#1e293b"
+       id="text37">Als geldig gelezen</text>
+    <text
+       x="656"
+       y="200"
+       font-size="12"
+       fill="#475569"
+       id="text38">PHP of een volgend</text>
+    <text
+       x="656"
+       y="216"
+       font-size="12"
+       fill="#475569"
+       id="text39">request voert de data</text>
+    <text
+       x="656"
+       y="232"
+       font-size="12px"
+       fill="#475569"
+       id="text40">als valide code uit.</text>
+    <text
+       x="656"
+       y="316"
+       font-size="11"
+       fill="#475569"
+       id="text41">Geheugen</text>
+    <rect
+       x="656"
+       y="324"
+       width="138"
+       height="22"
+       rx="4"
+       fill="#ffffff"
+       id="rect41" />
+    <rect
+       x="656"
+       y="324"
+       width="35"
+       height="22"
+       fill="#d9e8f0"
+       id="rect42" />
+    <rect
+       x="691"
+       y="324"
+       width="30"
+       height="22"
+       fill="url(#ov-payload)"
+       stroke="#a3221a"
+       stroke-width="2"
+       id="rect43" />
+    <rect
+       x="656"
+       y="324"
+       width="138"
+       height="22"
+       rx="4"
+       fill="none"
+       stroke="#94a3b8"
+       stroke-width="1.5"
+       id="rect44" />
+    <line
+       x1="706"
+       y1="350"
+       x2="706"
+       y2="370"
+       stroke="#d52b1e"
+       stroke-width="2.5"
+       marker-end="url(#ov-arrow-red)"
+       id="line44" />
+    <rect
+       x="650"
+       y="372"
+       width="150"
+       height="28"
+       rx="6"
+       fill="#d52b1e"
+       id="rect45" />
+    <text
+       x="725"
+       y="389"
+       font-size="11"
+       font-weight="700"
+       fill="#ffffff"
+       text-anchor="middle"
+       id="text45">malafide code uitgevoerd</text>
+    <!-- Legenda voor de geheugenbalkjes -->
+    <rect
+       x="40"
+       y="424"
+       width="18"
+       height="14"
+       fill="#45a288"
+       id="rect46" />
+    <text
+       x="64"
+       y="435"
+       font-size="12"
+       fill="#334155"
+       id="text46">geheugen in gebruik</text>
+    <rect
+       x="192"
+       y="424"
+       width="18"
+       height="14"
+       fill="url(#ov-payload)"
+       id="rect47" />
+    <text
+       x="216"
+       y="435"
+       font-size="12"
+       fill="#334155"
+       id="text47">payload van de aanvaller</text>
+    <rect
+       x="372"
+       y="424"
+       width="18"
+       height="14"
+       fill="#d9e8f0"
+       stroke="#94a3b8"
+       stroke-width="1"
+       id="rect48" />
+    <text
+       x="396"
+       y="435"
+       font-size="12"
+       fill="#334155"
+       id="text48">achtergebleven, niet opgeruimd</text>
+
+    <!-- Tijdlijn -->
+    <line
+        x1="40"
+        y1="452"
+        x2="810"
+        y2="452"
+        stroke="#b3d2e1"
+        stroke-width="1.5"
+        id="line50" />
+     <text
+        x="425"
+        y="480"
+        font-size="13"
+        font-style="italic"
+        fill="#475569"
+        text-anchor="middle"
+        id="text50">Dit gebeurt allemaal in PHP zelf, voordat de applicatie één regel draait</text>
+  </g>
+</svg>

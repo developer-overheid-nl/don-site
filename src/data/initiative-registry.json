@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "mijn-services",
+    "name": "MijnServices",
+    "owner": "VNG Realisatie",
+    "source": {
+      "gitUrl": "https://github.com/VNG-Realisatie/mijn-services-documentatie.git",
+      "branch": "dist-don",
+      "commitUrl": "https://github.com/VNG-Realisatie/mijn-services-documentatie/commit/{commit}"
+    },
+    "editBaseUrl": "https://github.com/VNG-Realisatie/mijn-services-documentatie/blob/main/docs/mijn-services/",
+    "issuesUrl": "https://github.com/VNG-Realisatie/mijn-services-documentatie/issues/new"
+  }
+]

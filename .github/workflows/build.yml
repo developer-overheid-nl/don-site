@@ -13,12 +13,21 @@ on:
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository }}
 
+# De build voert content van partners uit (zie scripts/initiatives.mjs). Elke
+# job krijgt daarom alleen de rechten die hij nodig heeft.
+permissions: {}
+
 jobs:
   quality:
+    # Runs everywhere, including forks.
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
@@ -43,7 +52,14 @@ jobs:
         run: pnpm audit --audit-level moderate
 
   build:
+    # Only run in this repository, not in forks.
+    if: github.repository == 'developer-overheid-nl/don-site'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # Alles wat hieronder als build-secret de Docker-build in gaat, komt ook in
+    # publieke browser-JavaScript terecht. De build voert content van partners
+    # uit; geef hem daarom nooit een secret dat niet publiek mag worden.
     env:
       # Main and manually started release builds use production Typesense.
       # Pull requests and feature-branch pushes use the public test configuration.
@@ -81,10 +97,14 @@ jobs:
           retention-days: 1
 
   publish:
+    # Only run in this repository, not in forks.
     if: |
-      github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+      github.repository == 'developer-overheid-nl/don-site' &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      packages: write
     steps:
       - name: Download artifact
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
@@ -107,14 +127,25 @@ jobs:
         run: |
           docker push --all-tags ${{ env.IMAGE_NAME }}
 
+  # Indexeert de markdown uit de image die de build-job heeft gemaakt, en bouwt
+  # dus niet opnieuw. Twee redenen: de index beschrijft zo precies wat er
+  # gedeployed wordt, ook als een partner tussendoor pusht of een initiatief op
+  # zijn snapshot terugvalt. En content van partners draait niet in de job die
+  # de admin-key van Typesense heeft.
   index-typesense:
+    # Only run in this repository, not in forks.
     if: |
-      github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+      github.repository == 'developer-overheid-nl/don-site' &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
@@ -128,13 +159,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build markdown output
-        run: pnpm build:docusaurus
-        env:
-          PIWIK_PRO_ACCOUNT_ADDRESS: ${{ secrets.PIWIK_PRO_ACCOUNT_ADDRESS }}
-          PIWIK_PRO_SITE_ID: ${{ secrets.PIWIK_PRO_SITE_ID }}
-          TYPESENSE_ENDPOINT: ${{ vars.TYPESENSE_ENDPOINT || secrets.TYPESENSE_ENDPOINT }}
-          TYPESENSE_API_KEY: ${{ secrets.TYPESENSE_API_KEY }}
+      - name: Download artifact
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Haal de build-output uit de image
+        run: |
+          docker load --input ${{ runner.temp }}/image.tar
+          container=$(docker create ${{ env.IMAGE_NAME }}:${{ github.sha }})
+          docker cp "$container:/var/docusaurus" build
+          docker rm "$container"
 
       - name: Index markdown in Typesense
         run: pnpm index:typesense

@@ -1,5 +1,48 @@
 # @developer-overheid-nl/website
 
+## 3.0.0
+
+### Major Changes
+
+- e96febd: Replace the "Beschikbare plugins" article with the skills register and move the
+  accountability article up to `/kennisbank/ai/verantwoording`. The old URLs
+  redirect.
+
+### Patch Changes
+
+- c51ec9c: Update initiative snapshots to the latest content that builds
+
+## 2.6.0
+
+### Minor Changes
+
+- 942c77d: Add an initiatives section that hosts documentation from partner repositories, fetched fresh on every build with a per-initiative snapshot fallback
+- 7ea154e: Add the skills register to the main navigation.
+
+### Patch Changes
+
+- 28e36b7: Update initiative snapshots to the latest content that builds
+- 942c77d: Fix the contact email for MijnServices
+- 05a38c0: Maak duidelijk dat Logius de regels beheert
+
+## 2.5.0
+
+### Minor Changes
+
+- 138f0c6: Toevoegen blog over de security implicaties van AI en software productie
+
+### Patch Changes
+
+- 94c5a5d: Run build, deploy, release and indexing jobs only in this repository, so forks run just lint and tests
+
+## 2.4.0
+
+### Minor Changes
+
+- f76145a: Make Mermaid diagrams zoomable: a click or the magnifier button opens them full screen
+- a9e7b7a: Add tutorial on how to mirror a repository on code.overheid.nl
+- 3a40d6b: Add blogpost about PHP2Shell and the PHP memory management vulnerabilities
+
 ## 2.3.0
 
 ### Minor Changes
