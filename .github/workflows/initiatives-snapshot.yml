@@ -1,0 +1,149 @@
+name: Initiatives snapshot
+
+# Legt na een groene build op main de nieuwste content van elk initiatief vast
+# als snapshot, als die bouwt en nieuwer is dan de huidige. De build valt op die
+# snapshot terug zodra nieuwere content hem breekt; zie scripts/initiatives.mjs.
+#
+# Twee jobs, omdat de build content van partners uitvoert: MDX met imports en
+# componenten uit hun repo. Die job krijgt daarom alleen leesrechten en geen
+# secrets. De job met schrijfrechten voert niets uit en commit alleen de
+# snapshot die de eerste job als artifact oplevert.
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Build
+    types:
+      - completed
+    branches:
+      - main
+
+permissions: {}
+
+concurrency: ${{ github.workflow }}
+
+env:
+  BRANCH: chore/initiatives-snapshot
+
+jobs:
+  build:
+    # Alleen na een push naar main: workflow_run met branches: main vuurt ook
+    # bij een PR vanuit een fork met een branch die main heet.
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      has-changes: ${{ steps.changes.outputs.has-changes }}
+    env:
+      # Publieke testconfiguratie: deze build wordt niet gedeployed, en zo staan
+      # er geen secrets in de environment van partnercode.
+      TYPESENSE_ENDPOINT: https://search.don.projects.digilab.network
+      TYPESENSE_API_KEY: NFzpPqCWAFE1133lkURBFaXz7Q0H1LXi
+      EVENTS_API_URL: https://api.don.projects.digilab.network/tools/v1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build en werk snapshots bij
+        run: pnpm build --update-snapshot
+
+      - name: Controleer op wijzigingen
+        id: changes
+        run: |
+          if [ -z "$(git status --porcelain -- initiatives-snapshot)" ]; then
+            echo "Geen nieuwere content die bouwt; niets te doen."
+            echo "has-changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload snapshot
+        if: steps.changes.outputs.has-changes == 'true'
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: initiatives-snapshot
+          path: initiatives-snapshot
+          include-hidden-files: true
+          retention-days: 1
+
+  pull-request:
+    needs: build
+    if: needs.build.outputs.has-changes == 'true'
+    runs-on: ubuntu-latest
+    # De schrijfrechten zitten in het App-token hieronder, niet in GITHUB_TOKEN.
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Vervang de snapshot door die uit de build
+        run: rm -rf initiatives-snapshot
+
+      - name: Download snapshot
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: initiatives-snapshot
+          path: initiatives-snapshot
+
+      # Een token van een GitHub App in plaats van GITHUB_TOKEN: een PR die met
+      # GITHUB_TOKEN wordt gemaakt, start geen andere workflows, en dan draaien
+      # Build en json-ci niet op de snapshot-PR.
+      - name: Create GitHub App token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        id: app-token
+        with:
+          client-id: ${{ vars.CHANGELOG_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CHANGELOG_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # Alleen git en gh: deze job voert geen code uit de repo of van partners
+      # uit. Daarom ook de changeset met de hand en niet via pnpm changeset; een
+      # vaste naam zorgt dat een volgende run hem overschrijft.
+      - name: Open of ververs pull request
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898579+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+
+          printf -- '---\n"@developer-overheid-nl/website": patch\n---\n\nUpdate initiative snapshots to the latest content that builds\n' > .changeset/initiatives-snapshot.md
+
+          git add -A initiatives-snapshot .changeset/initiatives-snapshot.md
+          git commit -m "chore: snapshot van initiatieven bijwerken"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore: snapshot van initiatieven bijwerken" \
+              --body "Nieuwe snapshot voor een of meer initiatieven in \`initiatives-snapshot/\`. Deze versie is in deze workflow succesvol gebouwd. De build valt op deze snapshot terug als nieuwere content van een initiatief hem breekt.
+
+          Zie \`provenance.json\` per initiatief voor de commit."
+          fi

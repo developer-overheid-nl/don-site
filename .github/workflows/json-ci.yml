@@ -4,6 +4,8 @@ on: pull_request
 
 jobs:
   lint-and-validate:
+    # Only run in this repository, not in forks.
+    if: github.repository == 'developer-overheid-nl/don-site'
     uses: developer-overheid-nl/.github/.github/workflows/json-ci.yml@v1
     permissions:
       contents: read
@@ -11,4 +13,4 @@ jobs:
       issues: write
       pull-requests: write
     with:
-      filter-regex-exclude: "(^|.*/)\\.vscode/|cypress/fixtures/|(^|.*/)tsconfig(\\..+)?\\.json$"
+      filter-regex-exclude: "(^|.*/)\\.vscode/|cypress/fixtures/|(^|.*/)initiatives-snapshot/|(^|.*/)tsconfig(\\..+)?\\.json$"

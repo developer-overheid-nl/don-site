@@ -1,0 +1,559 @@
+profile: mijn-omgeving.zaken-en-taken
+version: 0.2.0
+status: ontwerp
+title: Schermprofiel MijnZaken en MijnTaken in de mijnomgeving
+summary: >
+  Kanaalprofiel dat schermen in een mijnomgeving koppelt aan het functioneel
+  ontwerp en operaties van de Interactie API. Focus ligt op de bouwstenen
+  MijnZaken en MijnTaken. Operaties die nog niet in de Interactie API bestaan
+  staan onder `plannedOperations`.
+
+sources:
+  interactieservicesApi:
+    name: interactieservicesApi
+    url: ../interactie-api/v0.1/openapi.yaml
+  storybook:
+    name: NL Design System MijnServices Storybook
+    url: https://nl-design-system.github.io/mijn-services/
+  nlDesignSystemDiscussion:
+    name: Detail- en Subpagina - Zaak - Mijn omgevingen
+    url: https://github.com/orgs/nl-design-system/discussions/396
+
+channel:
+  type: mijnomgeving
+  variant: mijn-omgeving
+  description: >
+    Ingelogde omgeving waarin inwoners en ondernemers hun taken in context
+    kunnen raadplegen en uitvoeren.
+
+screens:
+  - screenId: SCR-TAKEN-IN-CONTEXT
+    title: Taken in context
+    status: concept
+    flowId: mijnTaken.contextZoeken
+    secondaryFlowIds:
+      - mijnTaken.taakRaadplegen
+      - mijnTaken.taakUitvoeren
+    purpose: >
+      Toon taken binnen de context van een zaak, product of ander object en toon
+      het detail van de geselecteerde taak zonder apart navigatiescherm.
+    page: context/taken-in-context.mdx
+    layer: context
+    buildingBlocks:
+      - mijn-taken
+      - mijn-zaken
+    visualReferences:
+      - type: storybook-iframe
+        role: render-source
+        title: Taak in context schermvoorbeeld
+        url: https://nl-design-system.github.io/mijn-services/iframe.html?id=mijn-omgeving-mijnzaken-detailpagina--default&viewMode=story
+        note: >
+          Storybook is de bron voor reproduceerbare screenshots. De mapping en
+          annotaties blijven in dit schermprofiel staan.
+      - type: screenshot
+        role: stable-documentation-snapshot
+        scenario: web-large-content
+        asset: /img/mijn-services/schermen/mijn-omgeving/scr-taken-in-context-web-large.png
+        source:
+          type: storybook
+          visualReference: Taak in context schermvoorbeeld
+          viewport:
+            width: 1440
+            height: 1024
+          capturedAt: null
+          sourceCommit: null
+        note: >
+          Vastgelegde web-large snapshot. Annotaties uit dit profiel kunnen op
+          deze screenshot worden gerenderd.
+    designContext:
+      - type: github-discussion
+        role: pattern-context
+        title: Detail- en Subpagina - Zaak - Mijn omgevingen
+        url: https://github.com/orgs/nl-design-system/discussions/396
+        note: >
+          Context voor varianten, minimale inhoud en onderzoeksvragen rond
+          detailpagina's in mijnomgevingen. Niet de renderbron voor screenshots.
+    states:
+      - loading
+      - content
+      - empty
+      - error
+      - taskSelected
+      - redirectedToProvider
+    context:
+      entryPoints:
+        - source: zaak-product-of-dossier
+          description: De gebruiker opent het scherm vanuit een bovenliggend object.
+        - source: portaalwissel-mijnoverheid
+          description: >
+            De gebruiker komt via herauthenticatie binnen met een specifieke taak
+            al geselecteerd.
+      requestContext:
+        klantId: authenticatiecontext
+        contextId: urn van zaak, product of dossier
+        include:
+          - taken
+    operations:
+      - operationId: interactieservicesApi.zoekContext
+        method: POST
+        path: /context/zoek
+        trigger: Pagina laden
+        purpose: Taken ophalen die relevant zijn binnen de huidige context.
+        request:
+          body:
+            klantId: $auth.subject
+            contextId: $screen.context.contextId
+            include:
+              - taken
+        responseUse:
+          - target: lijstpaneel.taken
+            expression: $response.body#/taken
+            description: Takenlijst links in het scherm.
+      - operationId: interactieservicesApi.retrieveTaak
+        method: GET
+        path: /taken/{uuid}
+        trigger: Taak selecteren of openen via deeplink
+        purpose: Detailgegevens ophalen voor de geselecteerde taak.
+        parameters:
+          uuid: $screen.selection.taak.uuid
+        responseUse:
+          - target: detailpaneel.taak
+            expression: $response.body#/
+            description: Detailpaneel rechts in het scherm.
+          - target: detailpaneel.uitvoering
+            expression: $response.body#/uitvoering
+            description: Bepaalt welke uitvoeractie of redirect mogelijk is.
+    annotations:
+      - annotationId: C.2
+        target: lijstpaneel.titel
+        label: Taak selecteren in lijst
+        interaction: Klik op rij
+        operationId: interactieservicesApi.retrieveTaak
+        result: >
+          Detailpaneel toont de geselecteerde taak. Bij instap via
+          portaalwissel kan de taak al voorgeselecteerd zijn.
+        position:
+          x: 25%
+          y: 45%
+      - annotationId: C.4
+        target: navigatie.terug
+        label: Terug naar context
+        interaction: Klik
+        result: Navigeert terug naar het bovenliggende object via de return-URL.
+      - annotationId: C.5
+        target: detailpaneel.actie.afronden
+        label: Afronden
+        interaction: Klik met bevestiging
+        result: >
+          Navigeert naar de uitvoerlocatie van de provider. De provider handelt
+          de taak af en wijzigt de status.
+        externalAction:
+          type: redirect
+          urlExpression: taak.uitvoering.canonicalUrl
+        position:
+          x: 72%
+          y: 38%
+      - annotationId: C.8
+        target: detailpaneel.actie.uitvoeren
+        label: Uitvoeren
+        interaction: Klik
+        result: >
+          Navigeert naar SCR-TAAK-UITVOEREN als lokale uitvoering mogelijk is;
+          anders volgt redirect naar de provider.
+        nextScreenIds:
+          - SCR-TAAK-UITVOEREN
+      - annotationId: C.9
+        target: detailpaneel.actie.betalen
+        label: Betalen
+        interaction: Klik
+        result: Redirect naar de betaalprovider.
+        externalAction:
+          type: redirect
+          urlExpression: taak.uitvoering.canonicalUrl
+    portalVariants:
+      - variant: mijn-overheid
+        description: >
+          Taken in zaakcontext kunnen deels in MijnOverheid worden uitgevoerd.
+          Niet ondersteunde uitvoeringen starten een portaalwissel naar de lokale
+          omgeving.
+        executionSupport:
+          supportedExamples:
+            - betaling
+            - bestandsupload
+          unsupportedBehaviour: portaalwissel via SCR-DIGID-EH
+      - variant: lokale-omgeving
+        description: >
+          Alle taaktypen worden door de lokale omgeving ondersteund of naar de
+          juiste provider doorgestuurd.
+        executionSupport:
+          unsupportedBehaviour: directe redirect naar provider indien lokale uitvoering ontbreekt
+    useCases:
+      - UC-TKN-01 Taken raadplegen
+      - UC-TKN-02 Taak afhandelen
+
+  - screenId: SCR-MIJN-TAKEN
+    title: Mijn taken
+    status: concept
+    flowId: mijnTaken.takenRaadplegen
+    page: overzicht/takenoverzicht.mdx
+    layer: overzicht
+    buildingBlocks:
+      - mijn-taken
+    purpose: >
+      Overzicht van de aan de burger of ondernemer toegewezen openstaande taken binnen het portaal.
+    visualReferences:
+      - type: storybook-iframe
+        role: render-source
+        title: Takenoverzicht schermvoorbeeld
+        url: https://nl-design-system.github.io/mijn-services/iframe.html?id=mijn-omgeving-taken--default&viewMode=story
+      - type: screenshot
+        role: stable-documentation-snapshot
+        scenario: web-large-content
+        asset: /img/mijn-services/schermen/mijn-omgeving/scr-mijn-taken-web-large.png
+        source:
+          type: storybook
+          visualReference: Takenoverzicht schermvoorbeeld
+          viewport:
+            width: 1440
+            height: 1024
+    annotations:
+      - annotationId: L.1
+        target: header.paginatitel
+        label: Paginatitel Mijn taken
+        interaction: Pagina laden
+        operationId: interactieservicesApi.zoekContext
+        result: Takenlijst voor ingelogde klant wordt geladen.
+        position:
+          x: 10%
+          y: 10%
+      - annotationId: L.2
+        target: lijst.rij.titel
+        label: Taak selecteren
+        interaction: Klik op rij
+        result: Opent de taak in context (SCR-TAKEN-IN-CONTEXT).
+        position:
+          x: 68%
+          y: 42%
+    useCases:
+      - UC-TKN-01 Taken raadplegen
+      - UC-TKN-02 Taak afhandelen
+
+  - screenId: SCR-MIJN-ZAKEN
+    title: Mijn zaken
+    status: concept
+    flowId: mijnZaken.zakenRaadplegen
+    page: overzicht/zakenoverzicht.mdx
+    layer: overzicht
+    buildingBlocks:
+      - mijn-zaken
+    purpose: >
+      Overzicht van lopende en gesloten zaken waarbij de klant betrokkene is,
+      met zoeken en filteren om de juiste zaak terug te vinden.
+    visualReferences:
+      - type: storybook-iframe
+        role: render-source
+        title: Zakenoverzicht schermvoorbeeld
+        url: https://nl-design-system.github.io/mijn-services/iframe.html?id=mijn-omgeving-mijnzaken-overzicht-table-view--default&viewMode=story
+        note: >
+          Er bestaat ook een kaartweergave (mijn-omgeving-mijnzaken-overzicht-card-view--default).
+          Die is nog niet als schermprofiel vastgelegd.
+      - type: screenshot
+        role: stable-documentation-snapshot
+        scenario: web-large-content
+        asset: /img/mijn-services/schermen/mijn-omgeving/scr-mijn-zaken-web-large.png
+        source:
+          type: storybook
+          visualReference: Zakenoverzicht schermvoorbeeld
+          viewport:
+            width: 1440
+            height: 1024
+    states:
+      - loading
+      - content
+      - empty
+      - error
+      - filtered
+    context:
+      requestContext:
+        klantId: authenticatiecontext
+        include:
+          - zaken
+    operations: []
+    plannedOperations:
+      - operationId: interactieservicesApi.zoekContext
+        status: gepland
+        trigger: Pagina laden, zoeken of filteren
+        purpose: >
+          Zaken van de klant ophalen. Vereist dat `zaken` als `include`-type
+          aan de Interactie API wordt toegevoegd.
+    annotations:
+      - annotationId: ZO.1
+        target: lijst.aantal
+        label: Aantal zaken
+        interaction: Pagina laden
+        result: Toont het totaal aantal zaken van de klant, bijvoorbeeld "12 zaken".
+        position:
+          x: 41%
+          y: 30%
+      - annotationId: ZO.2
+        target: zoeken.invoer
+        label: Zoeken op naam of omschrijving
+        interaction: Invoeren en Zoeken
+        result: Beperkt de lijst tot zaken waarvan naam of omschrijving overeenkomt.
+        position:
+          x: 49%
+          y: 27%
+      - annotationId: ZO.3
+        target: zoeken.filter
+        label: Filter
+        interaction: Klik
+        result: Opent de filteropties om de lijst te beperken, bijvoorbeeld tot open of gesloten zaken.
+        position:
+          x: 75%
+          y: 27%
+      - annotationId: ZO.4
+        target: lijst.rij.naam
+        label: Zaak openen
+        interaction: Klik op de naam van een zaak
+        result: Opent de zaak in SCR-ZAAKDETAIL.
+        nextScreenIds:
+          - SCR-ZAAKDETAIL
+        position:
+          x: 53%
+          y: 40%
+      - annotationId: ZO.5
+        target: lijst.rij.status
+        label: Open of gesloten
+        interaction: Pagina laden
+        result: Toont per zaak of deze nog loopt of is afgerond.
+        position:
+          x: 84%
+          y: 88%
+    useCases:
+      - UC-ZKN-01 Zaken overzien en terugvinden
+
+  - screenId: SCR-ZAAKDETAIL
+    title: Zaakdetail
+    status: concept
+    flowId: mijnZaken.zaakRaadplegen
+    secondaryFlowIds:
+      - mijnTaken.taakUitvoeren
+    page: context/zaakdetail.mdx
+    layer: context
+    buildingBlocks:
+      - mijn-zaken
+      - mijn-taken
+    purpose: >
+      Toon status, voortgang, gegevens, documenten en contactmomenten van één
+      zaak, met openstaande taken bij die zaak direct zichtbaar.
+    visualReferences:
+      - type: storybook-iframe
+        role: render-source
+        title: Zaakdetail schermvoorbeeld
+        url: https://nl-design-system.github.io/mijn-services/iframe.html?id=mijn-omgeving-mijnzaken-detailpagina--default&viewMode=story
+        note: >
+          Dezelfde story is ook renderbron voor SCR-TAKEN-IN-CONTEXT. Het
+          schermvoorbeeld toont de taakbanner bovenaan de zaak.
+      - type: screenshot
+        role: stable-documentation-snapshot
+        scenario: web-large-content
+        asset: /img/mijn-services/schermen/mijn-omgeving/scr-zaakdetail-web-large.png
+        source:
+          type: storybook
+          visualReference: Zaakdetail schermvoorbeeld
+          viewport:
+            width: 1440
+            height: 1280
+    states:
+      - loading
+      - content
+      - error
+      - zaakMetOpenTaak
+      - zaakAfgerond
+    context:
+      entryPoints:
+        - source: SCR-MIJN-ZAKEN
+          description: De gebruiker opent een zaak vanuit het zakenoverzicht.
+        - source: SCR-RECENT
+          description: De gebruiker opent een zaak vanuit de zaakkaarten op de startpagina.
+      requestContext:
+        klantId: authenticatiecontext
+        contextId: urn van de zaak
+        include:
+          - taken
+    operations:
+      - operationId: interactieservicesApi.zoekContext
+        method: POST
+        path: /context/zoek
+        trigger: Pagina laden
+        purpose: Openstaande taken ophalen die bij de zaak horen.
+        request:
+          body:
+            klantId: $auth.subject
+            contextId: $screen.context.contextId
+            include:
+              - taken
+        responseUse:
+          - target: taakbanner.taken
+            expression: $response.body#/taken
+            description: Openstaande taken bij de zaak.
+    plannedOperations:
+      - operationId: interactieservicesApi.retrieveZaak
+        status: gepland
+        trigger: Pagina laden
+        purpose: >
+          Status, gegevens en documenten van de zaak ophalen. Vereist een
+          zaak-resource in de Interactie API.
+      - operationId: interactieservicesApi.zoekContext
+        status: gepland
+        purpose: >
+          `contactmomenten` als `include`-type. De API-beschrijving noemt dit
+          type al als voorbeeld, maar ondersteunt initieel alleen `taken`.
+    annotations:
+      - annotationId: ZD.1
+        target: taakbanner.actie
+        label: Openstaande taak bij deze zaak
+        interaction: Klik op de actie
+        operationId: interactieservicesApi.zoekContext
+        result: >
+          Opent de taak (zie SCR-TAKEN-IN-CONTEXT) of start de uitvoering.
+        nextScreenIds:
+          - SCR-TAKEN-IN-CONTEXT
+        position:
+          x: 85%
+          y: 21%
+      - annotationId: ZD.2
+        target: status.tijdlijn
+        label: Status en voortgang
+        interaction: Pagina laden
+        result: Toont de doorlopen en huidige statusstappen van de zaak.
+        position:
+          x: 49%
+          y: 44%
+      - annotationId: ZD.3
+        target: details.lijst
+        label: Gegevens van de zaak
+        interaction: Pagina laden
+        result: Toont onder meer datum aanvraag, startdatum en zaaknummer.
+        position:
+          x: 69%
+          y: 55%
+      - annotationId: ZD.4
+        target: documenten.download
+        label: Document downloaden
+        interaction: Klik op Download
+        result: Downloadt een document dat bij de zaak hoort en voor de klant bestemd is.
+        position:
+          x: 83%
+          y: 71%
+      - annotationId: ZD.5
+        target: contactmomenten.lijst
+        label: Contactmomenten
+        interaction: Pagina laden of een contactmoment uitklappen
+        result: Toont de contactmomenten bij de zaak, nieuwste eerst.
+        position:
+          x: 69%
+          y: 81%
+    useCases:
+      - UC-ZKN-02 Zaakstatus en voortgang volgen
+      - UC-ZKN-03 Zaakdocumenten en besluit inzien
+      - UC-ZKN-04 Gerelateerde informatie bij een zaak raadplegen
+      - UC-TKN-01 Taken raadplegen
+
+  - screenId: SCR-RECENT
+    title: Recent
+    status: concept
+    flowId: mijnOverzicht.recentRaadplegen
+    page: overzicht/recent.mdx
+    layer: overzicht
+    buildingBlocks:
+      - mijn-taken
+      - mijn-zaken
+    purpose: >
+      Startpagina met openstaande taken en recente zaken naast andere
+      activiteiten, als vertrekpunt naar de domeinoverzichten.
+    visualReferences:
+      - type: storybook-iframe
+        role: render-source
+        title: Startpagina schermvoorbeeld
+        url: https://nl-design-system.github.io/mijn-services/iframe.html?id=mijn-omgeving-1--default&viewMode=story
+        note: >
+          Het voorbeeld is een lokale omgeving. MijnOverheid heeft een eigen
+          opbouw zonder aparte takenlijst.
+      - type: screenshot
+        role: stable-documentation-snapshot
+        scenario: web-large-content
+        asset: /img/mijn-services/schermen/mijn-omgeving/scr-recent-web-large.png
+        source:
+          type: storybook
+          visualReference: Startpagina schermvoorbeeld
+          viewport:
+            width: 1440
+            height: 1100
+    states:
+      - loading
+      - content
+      - empty
+      - error
+    operations: []
+    plannedOperations:
+      - operationId: interactieservicesApi.zoekContext
+        status: gepland
+        purpose: >
+          Taken en zaken tegelijk ophalen voor de startpagina. Zaken vereisen
+          uitbreiding van de Interactie API. MijnOverheid gebruikt hiervoor een
+          interne dienst en doet geen directe aanroepen.
+    annotations:
+      - annotationId: R.1
+        target: taken.lijst
+        label: Openstaande taken
+        interaction: Pagina laden
+        result: Toont de openstaande taken met uiterste datum of resterende tijd.
+        position:
+          x: 69%
+          y: 53%
+      - annotationId: R.2a
+        target: taken.rij
+        label: Taak openen
+        interaction: Klik op een taak
+        result: Opent de taak in SCR-TAKEN-IN-CONTEXT of start de portaalwissel.
+        nextScreenIds:
+          - SCR-TAKEN-IN-CONTEXT
+          - SCR-DIGID-EH
+        position:
+          x: 69%
+          y: 57%
+      - annotationId: R.3
+        target: taken.alle
+        label: Alle taken bekijken
+        interaction: Klik
+        result: Opent SCR-MIJN-TAKEN, voor zover het portaal een takenlijst heeft.
+        nextScreenIds:
+          - SCR-MIJN-TAKEN
+        position:
+          x: 44%
+          y: 49%
+      - annotationId: R.4
+        target: zaken.kaart
+        label: Zaak openen
+        interaction: Klik op een zaakkaart
+        result: Opent de zaak in SCR-ZAAKDETAIL.
+        nextScreenIds:
+          - SCR-ZAAKDETAIL
+        position:
+          x: 54%
+          y: 79%
+      - annotationId: R.5
+        target: zaken.alle
+        label: Alle zaken bekijken
+        interaction: Klik
+        result: Opent SCR-MIJN-ZAKEN.
+        nextScreenIds:
+          - SCR-MIJN-ZAKEN
+        position:
+          x: 44%
+          y: 71%
+    useCases:
+      - UC-TKN-01 Taken raadplegen
+      - UC-TKN-02 Taak afhandelen
+      - UC-ZKN-01 Zaken overzien en terugvinden

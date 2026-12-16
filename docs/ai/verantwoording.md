@@ -1,18 +1,20 @@
 ---
-sidebar_position: 1
+# Boven de categorieën: die staan op 0, de positie van hun index.md.
+sidebar_position: -1
 tags: [ai, skills]
 title: "Verantwoording en voorbehouden"
 sidebar_label: "Verantwoording"
-description: "Waarom deze catalogus bestaat, wat je er wel en niet van mag verwachten, en hoe kwaliteit wordt geborgd."
+description: "Waarom het skills-register bestaat, wat je er wel en niet van mag verwachten, en hoe kwaliteit wordt geborgd."
 ---
 
 # Verantwoording en voorbehouden
 
 ## Disclaimer {#disclaimer}
 
-Deze catalogus is een **experimenteel project** om te leren hoe generatieve AI
-gestuurd kan worden om te werken volgens de kaders, richtlijnen en standaarden
-van de Nederlandse overheid.
+De catalogus met plugins en skills in het
+[skills-register](https://skills.developer.overheid.nl) is een **experimenteel
+project** om te leren hoe generatieve AI gestuurd kan worden om te werken
+volgens de kaders, richtlijnen en standaarden van de Nederlandse overheid.
 
 **De plugins zijn niet de officiële standaarden.** De beschrijvingen in de
 skills zijn samenvattingen en interpretaties, tenzij nadrukkelijk anders is
