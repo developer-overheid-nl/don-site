@@ -169,8 +169,8 @@ Een skill is een samenvatting, geen standaard. Zet in `DISCLAIMER.md` wat de
 plugin wel en niet is, en waar de officiële tekst staat. Voor opname in onze
 catalogus is dat een voorwaarde.
 
-Zie de [verantwoording](../skills-plugins-en-marketplaces/verantwoording.md)
-voor de voorbehouden die wij hanteren.
+Zie de [verantwoording](../verantwoording.md) voor de voorbehouden die wij
+hanteren.
 
 ## Stap 7: Meld hem aan
 
@@ -192,8 +192,7 @@ goedgekeurd, met vermelding van die partij.
 
 ## Verder lezen
 
-- [Beschikbare plugins](../skills-plugins-en-marketplaces/plugins.md): de
-  catalogus met wat er al is
+- [Skills-register](https://skills.developer.overheid.nl): wat er al is
 - [Handleiding plugin maken](https://github.com/developer-overheid-nl/skills-marketplace/blob/main/docs/plugin-maken.md)
 - [AGENTS.md](../standaarden/agents-md.md): projectafspraken vastleggen zonder
   plugin
