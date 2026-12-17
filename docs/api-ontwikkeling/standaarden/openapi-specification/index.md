@@ -28,3 +28,10 @@ API-beschrijving, ook als het ergens anders gepubliceerd staat.
 OAS wordt beheerd door het [OpenAPI Initiative](https://www.openapis.org/). De
 volledige documentatie over de specificatie is te vinden op:
 [OpenAPI Specification 3.1](https://spec.openapis.org/oas/v3.1).
+
+:::tip[Gebruikt een API nog OAS 3.0?]
+
+Als een API nog OAS 3.0 gebruikt, dan biedt het API register automatisch de 3.1
+versie aan. Bekijk daarvoor de "Download als" opties bij een API.
+
+:::
