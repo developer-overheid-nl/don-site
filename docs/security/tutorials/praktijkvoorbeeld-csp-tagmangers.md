@@ -2,7 +2,7 @@
 content_type: tutorial
 tags:
   - "informatiebeveiliging"
-title: "Stappenplan voor het inrichten van CSP headers in combinatie van Tag managers"
+title: "Inrichten van CSP headers in combinatie met Tag managers"
 ---
 
 ## Doel: CSP en Tag managers
