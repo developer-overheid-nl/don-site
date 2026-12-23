@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const matter = require("gray-matter");
+const matter = require("@11ty/gray-matter");
 
 const DOCS_DIR = path.resolve(__dirname, "..", "docs");
 const ROUTE_BASE = "/kennisbank";

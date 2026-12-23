@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const matter = require("gray-matter");
+const matter = require("@11ty/gray-matter");
 
 /**
  * Genereert /llms.txt volgens https://llmstxt.org.

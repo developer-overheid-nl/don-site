@@ -12,7 +12,12 @@ import {
 import remarkDirectiveSugar from "remark-directive-sugar";
 import { existsSync, readFileSync } from "fs";
 import { resolve } from "path";
-import "dotenv/config";
+
+// Lokaal staat de configuratie in .env; in CI en Docker komt die uit echte
+// omgevingsvariabelen, en die gaan voor.
+if (existsSync(resolve(__dirname, ".env"))) {
+  process.loadEnvFile(resolve(__dirname, ".env"));
+}
 
 function loadRedirectsFromCsv(): Array<{ from: string; to: string }> {
   const csv = readFileSync(resolve(__dirname, "redirects.csv"), "utf-8");

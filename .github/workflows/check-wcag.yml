@@ -8,25 +8,46 @@ on:
 jobs:
   check-wcag:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # Zoeken en evenementen zijn voor deze check niet nodig; dit is de publieke
+    # testconfiguratie uit build.yml (search-only key).
+    env:
+      TYPESENSE_ENDPOINT: https://search.don.projects.digilab.network
+      TYPESENSE_API_KEY: NFzpPqCWAFE1133lkURBFaXz7Q0H1LXi
+      EVENTS_API_URL: https://api.don.projects.digilab.network/tools/v1
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
 
-      - name: Install pnpm
-        run: npm install -g pnpm
+      - name: Setup pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.22.3
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Install Cypress
+        # pnpm slaat de postinstall van cypress over als het pakket uit de
+        # cache komt; dan ontbreekt de binary in ~/.cache/Cypress.
+        run: pnpm exec cypress install
 
       - name: Build Docusaurus site
         run: pnpm run build
 
       - name: Serve Files
         run: |
-          npx --yes serve build/ --listen 3000 &
-          npx --yes wait-on http://localhost:3000
+          pnpm serve --port 3000 --no-open &
+          curl --silent --fail --retry 30 --retry-connrefused --retry-delay 2 http://localhost:3000/ > /dev/null
 
       - name: Run Axe to check for WCAG compliance
-        run: node scripts/wcag-sitemap-check.js
+        run: pnpm run wcag:check
 
       - name: Upload WCAG report to Slack
         if: always()

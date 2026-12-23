@@ -1,6 +1,7 @@
 describe('Search', () => {
   beforeEach(() => {
-    cy.intercept('POST', 'https://search.developer.overheid.nl/multi_search*', {fixture: 'multi_search.json'}).as('getMultiSearch');
+    // Het Typesense-endpoint verschilt per omgeving (test of productie).
+    cy.intercept('POST', '**/multi_search*', {fixture: 'multi_search.json'}).as('getMultiSearch');
   })
 
   it('is accessible from the Hompeage', () => {

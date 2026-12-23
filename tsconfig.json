@@ -16,7 +16,7 @@
     "target": "ES2022"
     // "verbatimModuleSyntax": true
   },
-  "include": ["**/*.ts", "**/*.tsx", "scripts/wcag-sitemap-check.js"],
+  "include": ["**/*.ts", "**/*.tsx"],
   // Content van initiatieven, inclusief eventuele scripts, is van de partner.
   "exclude": [
     ".docusaurus",
