@@ -4,7 +4,7 @@ import process from "node:process";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const matter = require("gray-matter");
+const matter = require("@11ty/gray-matter");
 
 const SITE_URL = process.env.SITE_URL || "https://developer.overheid.nl";
 const TYPESENSE_ENDPOINT = process.env.TYPESENSE_ENDPOINT;

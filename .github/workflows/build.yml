@@ -96,6 +96,59 @@ jobs:
           path: ${{ runner.temp }}/image.tar
           retention-days: 1
 
+  # De Cypress-e2e-tests op de site uit de image van de build-job.
+  e2e:
+    # Only run in this repository, not in forks.
+    if: github.repository == 'developer-overheid-nl/don-site'
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+    # docusaurus serve laadt de config, en die vraagt om Typesense. De tests
+    # zoeken niet echt (Cypress onderschept de requests); dit is de publieke
+    # testconfiguratie van hierboven.
+    env:
+      TYPESENSE_ENDPOINT: https://search.don.projects.digilab.network
+      TYPESENSE_API_KEY: NFzpPqCWAFE1133lkURBFaXz7Q0H1LXi
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download artifact
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Haal de build-output uit de image
+        run: |
+          docker load --input ${{ runner.temp }}/image.tar
+          container=$(docker create ${{ env.IMAGE_NAME }}:${{ github.sha }})
+          docker cp "$container:/var/docusaurus" build
+          docker rm "$container"
+
+      - name: Serve
+        run: |
+          pnpm serve --port 3000 --no-open &
+          curl --silent --fail --retry 30 --retry-connrefused --retry-delay 2 http://localhost:3000/ > /dev/null
+
+      - name: Cypress e2e
+        run: pnpm exec cypress run
+
   publish:
     # Only run in this repository, not in forks.
     if: |

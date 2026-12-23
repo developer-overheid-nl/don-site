@@ -142,3 +142,8 @@ linkinator-results.json
 # wel in de repo, onder initiatives-snapshot/.
 /initiatieven/*/
 /.initiatives/
+
+# Cypress
+cypress/screenshots/
+cypress/videos/
+wcag-report.txt
