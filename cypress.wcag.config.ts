@@ -13,6 +13,10 @@ export default defineConfig({
     supportFile: false,
     baseUrl: "http://localhost:3000",
     specPattern: "cypress/wcag/*.cy.js",
+    // Zelfde venster als headless Chrome in de oude Selenium-check. Breder
+    // wordt de inhoudsopgave zichtbaar en meldt axe die als "region".
+    viewportWidth: 800,
+    viewportHeight: 600,
     // Honderden pagina's: bewaar geen snapshots van geslaagde tests.
     numTestsKeptInMemory: 0,
     video: false,

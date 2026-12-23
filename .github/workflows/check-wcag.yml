@@ -33,6 +33,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Install Cypress
+        # pnpm slaat de postinstall van cypress over als het pakket uit de
+        # cache komt; dan ontbreekt de binary in ~/.cache/Cypress.
+        run: pnpm exec cypress install
+
       - name: Build Docusaurus site
         run: pnpm run build
 

@@ -30,7 +30,12 @@ describe("WCAG", () => {
   for (const { loc, path } of pages) {
     it(path, () => {
       cy.visit(path);
-      cy.window({ log: false }).then((win) => {
+      cy.window({ log: false }).then(async (win) => {
+        // Wacht tot React klaar is met hydrateren: een pagina uit de cache is
+        // anders al "geladen" voordat de DOM definitief is.
+        await new Promise((resolve) =>
+          win.requestIdleCallback(resolve, { timeout: 5000 }),
+        );
         win.eval(Cypress.expose("axeSource"));
         return win.axe.run(win.document).then(({ violations }) => {
           if (violations.length > 0) {

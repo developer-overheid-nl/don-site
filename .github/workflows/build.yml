@@ -141,6 +141,11 @@ jobs:
           docker cp "$container:/var/docusaurus" build
           docker rm "$container"
 
+      - name: Install Cypress
+        # pnpm slaat de postinstall van cypress over als het pakket uit de
+        # cache komt; dan ontbreekt de binary in ~/.cache/Cypress.
+        run: pnpm exec cypress install
+
       - name: Serve
         run: |
           pnpm serve --port 3000 --no-open &
