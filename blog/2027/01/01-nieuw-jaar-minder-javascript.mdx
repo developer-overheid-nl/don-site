@@ -1,0 +1,331 @@
+---
+authors: [jaap-hein-wester]
+tags: [front-end, html, css, javascript]
+---
+import styles from "./01-nieuw-jaar-minder-javascript.module.css";
+import BrowserOnly from '@docusaurus/BrowserOnly';
+
+# Nieuw jaar, minder JavaScript: dit kan met HTML en CSS
+
+Een nieuw jaar, tijd om de bezem weer eens door je code te halen. Als je kijkt naar wat CSS tegenwoordig allemaal kan, dan wordt mijn hart een stukje blijer.
+Voor heel wat dingen heb je geen JavaScript meer nodig. Weg met die libraries om een simpel tooltipje te laten zien!  
+In deze blog laat ik een paar voorbeelden zien.
+
+{/* truncate */}
+
+## Een leesprogressiebalk
+
+Als je deze pagina doorleest en naar beneden scrollt zie je onder het menu een balkje verschijnen dat groter wordt naarmate je verder op de pagina bent.
+Eerder had je daar *event listeners* zoals `scroll` en `requestAnimationFrame()` voor nodig.
+
+Het voorbeeld gebruikt deze combinatie van CSS: `animation-timeline: scroll()`[^aniscroll] voor de animatie en een combinatie van `anchor-name`, `position-anchor` en `anchor()` voor de positionering.
+
+[^aniscroll]: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-timeline/scroll
+
+```css 
+/* het element waar we het aan gaan koppelen */
+.navbar--fixed-top {
+  anchor-name: --progressbar;
+}
+
+.read-progress {
+  position: fixed;
+  /* koppel het element... */
+  position-anchor: --progressbar;
+  /* ...aan de onderkant */
+  top: anchor(bottom);
+  /* wat styling voor de grootte en kleur van de balk */
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #01689b, #8cbbd2);
+  /* laat de balk vanaf de linker zijkant groeien */
+  transform-origin: left;
+  /* koppel de animatie en... */
+  animation: progress-bar linear;
+  /* ...laat de animatie lopen door te scrollen */
+  animation-timeline: scroll();
+}
+
+/* de animatie */
+@keyframes progress-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+```
+
+<div className={styles.readProgress}></div>
+
+## Popovers en tooltips
+
+Ook popovers en tooltips kan je tegenwoordig zonder JavaScript maken. Ook hier maken we gebruik van `anchor-name` en `position-anchor`[^posanchor] en gaan we direct ook wat dieper in op de mogelijkheden.
+
+[^posanchor]: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position-anchor
+
+<div className={styles.buttonRow}>
+  <button id="trigger01" popovertarget="popover01" className={styles.triggerButton}>Toon popover ↙️</button>
+  <button id="trigger02" popovertarget="popover02" className={styles.triggerButton}>Toon popover ➡️</button>
+  <button id="trigger03" popovertarget="popover03" className={styles.triggerButton}>Toon popover ⬆️</button>
+</div>
+<div popover="auto" id="popover01" className={styles.popover}>Dit is het eerste popover component.</div>
+<div popover="auto" id="popover02" className={styles.popover}>Dit is het tweede popover component.</div>
+<div popover="auto" id="popover03" className={styles.popover}>Dit is het derde popover component.</div>
+
+Om een popover te activeren gebruik je twee HTML-attributen: `popovertarget` en `popover`[^popover].
+
+[^popover]: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover
+
+```html
+<button popovertarget="popover-id">Toon popover</button>
+<div popover id="popover-id">Content van de popover.</div>
+```
+
+De rest is styling voor de positionering en koppeling. Ik laat hieronder de belangrijkste onderdelen zien:
+
+```css
+.popover {
+  /* variables for the slide-in transform */
+  --translate-x: 0;
+  --translate-y: -8px;
+  /* ... */
+  margin: 0;
+  /* styling voor de zichtbare popover */
+  opacity: 1;
+  transform: translate(0);
+  transition: opacity 0.25s ease, transform 0.25s ease,
+    display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+  /* positie t.o.v. het anchor */
+  align-self: anchor-center;
+  justify-self: anchor-center;
+
+  /* styling wanneer de popover niet getoond wordt */
+  &:not(:popover-open) {
+    opacity: 0;
+    transform: translate(var(--translate-x), var(--translate-y));
+  }
+}
+
+@starting-style {
+  /* popover is niet zichtbaar bij het laden */
+  .popover:popover-open {
+    opacity: 0;
+    transform: translate(var(--translate-x), var(--translate-y));
+  }
+}
+
+/* Settings van de voorbeelden: */
+#trigger01 {
+  anchor-name: --trigger-1;
+}
+#popover01 {
+  position-anchor: --trigger-1;
+  /* plaats de popover linksonder de button */
+  top: calc(anchor(bottom) + var(--popover-offset));
+  left: anchor(left);
+}
+
+#trigger02 {
+  anchor-name: --trigger-2;
+}
+#popover02 {
+  position-anchor: --trigger-2;
+  /* plaats de popover rechts naast de button */
+  left: calc(anchor(right) + var(--popover-offset));
+  /* en laat het rechts uitschuiven */
+  --translate-x: -8px;
+  --translate-y: 0;
+}
+
+#trigger03 {
+  anchor-name: --trigger-3;
+}
+#popover03 {
+  position-anchor: --trigger-3;
+  /* plaats de popover boven de button */
+  bottom: calc(anchor(top) + var(--popover-offset));
+  /* en laat het naar boven uitschuiven */
+  --translate-y: 8px;
+}
+```
+
+### Met impliciete koppeling
+
+Het is niet nodig om in CSS de popover te koppelen aan een element, want de popover API heeft een *implicit anchor reference*[^anchorpos].  
+Waar we bij bovenstaande voorbeelden `popovertarget` gebruikten, kan je ook met `command` en `commandfor` of `interestfor` een popover bedienen. 
+
+[^anchorpos]: https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using#popover_anchor_positioning
+
+<div className={styles.buttonRow}>
+  <span>Klik: </span>
+  <button className={styles.triggerIcon} 
+    command="toggle-popover"
+    commandfor="popover04" 
+    aria-label="Klik om popover te zien"
+  >ℹ️</button>
+  <span>Hover: </span>
+  <button className={styles.triggerIcon} 
+    command="toggle-popover"
+    commandfor="popover05" 
+    interestfor="popover05" 
+    aria-label="Hover om popover te zien"
+  >ℹ️</button>
+</div>
+<div popover="hint" role="tooltip" id="popover04" className={styles.popover}>Dit is het vierde popover component. <br />Zichtbaar door `click`.</div>
+<div popover="hint" role="tooltip" id="popover05" className={styles.popover}>Dit is het vijfde popover component. <br />Zichtbaar door `hover`.</div>
+
+De HTML en CSS zijn ook hier minimaal. De voorbeelden hebben meer styling, die kan je in de broncode bekijken.
+
+```html
+<button command="toggle-popover" commandfor="popover-id-click">Klik</button>
+<button command="toggle-popover" commandfor="popover-id-hover" interestfor="popover-id-hover">Hover</button>
+<div popover="hint" role="tooltip" id="popover-id-click">Content van de click popover.</div>
+<div popover="hint" role="tooltip" id="popover-id-hover">Content van de hover popover.</div>
+```
+
+```css
+[interestfor] {
+  interest-delay: 0.25s 1s;
+}
+[role=tooltip] {
+  position-area: block-end span-all;
+}
+```
+Let op: `interestfor` is nog _Experimental_ en nog niet door alle browsers ondersteund, daarom kan je het beste ook `commandfor` toevoegen, dat breder ondersteund wordt.
+
+Meer voorbeelden van popovers kan je vinden op [MDN Popover API examples](https://mdn.github.io/dom-examples/popover-api/).
+
+## Accordeons met `<details>`
+
+Met de HTML-elementen `<details>`[^details] en `<summary>` maak je een accordeonlijst zonder JavaScript. 
+
+[^details]: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details
+
+<details>
+  <summary>Wat is het `details`-element?</summary>
+
+  Het `<details>`-element toont de inhoud alleen als het **open** is. Met het `<summary>`-element geef je een samenvatting of label mee.
+
+</details>
+<details>
+  <summary>Wat doet het `name`-attribuut?</summary>
+
+  Het `name`-attribuut koppelt meerdere `<details>` aan elkaar zodat er maar 1 tegelijkertijd open kan zijn.
+
+</details>
+<details>
+  <summary>Styling van de accordeon</summary>
+
+  Naast de standaard styling zoals kleuren, fonts en borders, kan ook het icoon van de `<summary>` veranderd worden:
+
+  ```css
+  summary::-webkit-details-marker { display: none; }
+
+  summary::after {
+    content: "+";
+    transition: transform 0.3s ease;
+  }
+
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+  ```
+
+</details>
+
+Bovenstaande _look & feel_ en werking komt uit Docusaurus, deze gebruikt nog wel JavaScript voor het uitschuiven. Maar ook dit kan nu zonder JavaScript.
+Met `interpolate-size: allow-keywords`[^allowkeywords] zeg je tegen de browser dat het oké is om te animeren tussen `height: 0` en `height: auto`. Eerder kon dit niet met CSS en had je JavaScript 
+nodig om de hoogte te meten en te animeren naar een pixelwaarde.  
+Helaas ondersteunen nog niet alle browsers dit. De accordeon werkt dan wel, maar opent en sluit zonder transition. In deze CodePen heb ik een voorbeeld gemaakt:
+
+[^allowkeywords]: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/interpolate-size
+
+<BrowserOnly>
+  {() => (<iframe height="500" width="100%" scrolling="no" title="Pure HTML/CSS animated Accordion" src="https://codepen.io/editor/MrSkippy/embed/preview/01a2c722-7cf2-7be2-8903-1d355e207e05?default-tab=result" frameBorder="no" loading="lazy" allowtransparency="true">
+    See the Pen <a href="https://codepen.io/editor/MrSkippy/pen/01a2c722-7cf2-7be2-8903-1d355e207e05">
+    Pure HTML/CSS animated Accordion</a> by Jaap-Hein Wester (<a href="https://codepen.io/MrSkippy">@MrSkippy</a>)
+    on <a href="https://codepen.io">CodePen</a>.
+  </iframe>)}
+</BrowserOnly>
+
+## Container queries
+
+Container queries zijn al een tijdje "Baseline", dus goed te gebruiken. Waar je eerder JavaScript's `ResizeObserver` nodig had, kan dat nu met alleen CSS.
+
+<div className={styles.cardsWrapper}>
+  <label><input type="checkbox" className={styles.resizer} />Maak de container smaller</label>
+  <div className={styles.card}>
+    <div className={styles.cardImage}>
+      <span>IMG</span>
+    </div>
+    <div className={styles.cardContent}>
+
+      ### <span className={styles.horizontal}>Horizontale</span><span className={styles.hidden}>&</span><span className={styles.vertical}>Verticale</span> Layout
+
+      Deze content staat onder het plaatje als de "wrapper" om de cards smaller is en ernaast als er genoeg ruimte is.
+    
+    </div>
+  </div>
+  <div className={styles.card}>
+    <div className={styles.cardImage}>
+      <span>IMG</span>
+    </div>
+    <div className={styles.cardContent}>
+
+      Als je browser [`resize: horizontal`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/resize) ondersteunt, zie je ook een _drag handle_ rechtsonder en kan je zelf de grootte van de "wrapper" aanpassen.
+      Dit kan met elk element<sup>†</sup>, ook hier weer: geen JavaScript nodig.
+
+      <small>† Niet voor _inline_-elementen en _block_-elementen met `overflow` `visible` of `clip`.</small>
+    
+    </div>
+  </div>
+</div>
+
+De CSS voor container queries draait om `@container`[^atcontainer] en `container-type`[^containertype].
+
+```css 
+.wrapper {
+  /* maakt een query container voor de inline-axis */
+  container-type: inline-size;
+}
+
+.card {
+  /* uitlijning van de onderdelen (verticaal)*/
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+/* is de container groter: */
+@container (min-width: 420px) {
+  .card {
+  /* uitlijning van de onderdelen (horizontaal)*/
+    grid-template-columns: 180px 1fr;
+    grid-template-rows: none;
+  }
+}
+```
+
+[^atcontainer]: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@container 
+[^containertype]: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/container-type
+
+## Willekeurige animaties met `random()`
+
+En ten slotte nog (voor de tijd van het jaar) een animatie van vallende sneeuwvlokken zonder JavaScript met de `random()`[^random]-functie:
+
+[^random]: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/random
+
+<BrowserOnly>
+  {() => (<iframe height="400" width="100%" scrolling="no" title="Snowflakes with CSS random()" src="https://codepen.io/editor/MrSkippy/embed/preview/01a2bc82-c316-7734-b810-367786d5bb4d?default-tab=css%2Cresult" frameBorder="no" loading="lazy" allowtransparency="true">
+    See the Pen <a href="https://codepen.io/editor/MrSkippy/pen/01a2bc82-c316-7734-b810-367786d5bb4d">
+    Snowflakes with CSS random()</a> by Jaap-Hein Wester (<a href="https://codepen.io/MrSkippy">@MrSkippy</a>)
+    on <a href="https://codepen.io">CodePen</a>.
+  </iframe>)}
+</BrowserOnly>
+
+## Goede voornemens 
+
+:::success Goede voornemens voor dit jaar
+
+Ga je dit jaar een nieuwe feature bouwen voor je website of applicatie? Check eerst of je wel (een) JavaScript (library) nodig hebt.  
+Gebruik je een AI coding agent? Zet dan ook in je [AGENTS.md](https://developer.overheid.nl/kennisbank/ai/standaarden/agents-md) dat die eerst HTML en CSS moet gebruiken, anders genereert die al snel een flinke bak JavaScript.
+
+:::
