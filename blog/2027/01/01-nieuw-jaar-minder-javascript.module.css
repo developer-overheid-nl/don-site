@@ -245,6 +245,7 @@
 
 :global(.footnotes) {
   ol {
+    outline: 1mm dashed salmon;
     list-style: symbols(symbolic "🍾" "🎉" "🥂" "🎊" "🥳" "🎇" "🍻" "🍸" "🍀"); 
   }
 }
