@@ -190,6 +190,7 @@ const config: Config & {
     "./plugins/content-type-index.js",
     "./plugins/llms-txt.js",
     "./plugins/plugin-piwik-pro.ts",
+    ["docusaurus-plugin-sass", {sassOptions: {charset: false}}],
     [
       "@docusaurus/plugin-content-docs",
       {
