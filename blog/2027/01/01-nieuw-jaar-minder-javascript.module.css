@@ -227,6 +227,10 @@
 }
 
 /* little footnote hacking with symbols() and counter() */
+
+/* 😢 Docusaurus SASS parsing strips the `list-style: symbols()`... leave it in as an easter egg for the "source code diggers" */
+
+/* 
 :global(article) {
   counter-reset: fn;
 }
@@ -245,7 +249,7 @@
 
 :global(.footnotes) {
   ol {
-    /* outline: 1mm dashed salmon; */
     list-style: symbols(symbolic "🍾" "🎉" "🥂" "🎊" "🥳" "🎇" "🍻" "🍸" "🍀"); 
   }
 }
+*/
