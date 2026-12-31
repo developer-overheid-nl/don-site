@@ -110,7 +110,7 @@ frank-terpstra:
 
 jaap-hein-wester:
   name: Jaap-Hein Wester
-  title: Senior Frontend Developer - developer.overheid.nl
+  title: Senior Frontend Developer
   image_url: /img/team/jaap-hein-wester.webp
   page: true
   socials:
@@ -118,7 +118,6 @@ jaap-hein-wester:
     github: MrSkippy
     mastodon: https://mastodon.nl/@jhwester
     bluesky: jhwester.bsky.social
-    email: j.h.wester@geonovum.nl
 
 digilab:
   name: Digilab
@@ -245,17 +244,17 @@ vivian-van-der-heijden-hanssen:
   page: true
   socials:
     linkedin: https://www.linkedin.com/in/vivianvanderheydenhanssen/
-    
+
 hidde-de-vries:
-    name: Hidde de Vries
-    title: Adviseur standaarden - Logius
-    image_url: /img/authors/hidde-de-vries.webp
-    page: true
-    socials:
-      github: hidde
-      mastodon: https://front-end.social/@hdv
-      linkedin: https://linkedin.com/in/hiddedevries
-      bluesky: hidde.blog
+  name: Hidde de Vries
+  title: Adviseur standaarden - Logius
+  image_url: /img/authors/hidde-de-vries.webp
+  page: true
+  socials:
+    github: hidde
+    mastodon: https://front-end.social/@hdv
+    linkedin: https://linkedin.com/in/hiddedevries
+    bluesky: hidde.blog
 
 esmeralda-tijhoff:
   name: Esmeralda Tijhoff

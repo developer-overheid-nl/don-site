@@ -1,0 +1,250 @@
+:root {
+  --progressbar-color-start: var(--ifm-color-primary);
+  --progressbar-color-end: var(--ifm-color-primary-lightest);
+  --button-row-border-color: var(--ifm-color-gray-200);
+  --button-bg-color: var(--ifm-color-gray-600);
+  --button-text-color: var(--ifm-color-gray-100);
+  --button-border-color: var(--ifm-color-gray-800);
+  --popover-bg-color: var(--ifm-color-gray-100);
+  --popover-border-color: var(--ifm-color-primary);
+  --popover-offset: 4px;
+  --cards-wrapper-border-color: var(--ifm-color-gray-200);
+  --card-border-color: var(--ifm-color-primary);
+  --card-bg-color: var(--ifm-color-gray-100);
+  --image-gradient: linear-gradient(135deg, var(--ifm-color-gray-800), var(--ifm-color-gray-600));
+}
+
+/*** Progress bar ***/
+
+:global(.navbar--fixed-top) {
+  anchor-name: --progressbar;
+}
+
+.readProgress {
+  position-anchor: --progressbar;
+  position: fixed;
+  top: anchor(bottom);
+  z-index: 99;
+  left: 0;
+  right: 0;
+  height: 4px;
+
+  background: linear-gradient(90deg, var(--progressbar-color-start), var(--progressbar-color-end));
+  transform-origin: left;
+  animation: progress-bar linear;
+  animation-timeline: scroll();
+}
+
+@keyframes progress-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/*** Popovers ***/
+
+.buttonRow {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem;
+  margin-block-end: 1rem;
+  border: 1px solid var(--button-row-border-color);
+  border-radius: 4px;
+  align-items: flex-end;
+}
+
+.triggerButton {
+  background-color: var(--button-bg-color);
+  border: 1px solid var(--button-border-color);
+  color: var(--button-text-color);
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  border-radius: 4px;
+  box-shadow: 1px 1px 0 1px alpha(from var(--button-border-color) / 50%);
+  transition: box-shadow 0.25s, background-color 0.5s;
+
+  &:hover {
+    box-shadow: 0 0 0 1px alpha(from var(--button-border-color) / 50%);
+    background-color: lch(from var(--button-bg-color) calc(l + 5) c h);
+  }
+}
+
+.triggerIcon {
+  appearance: none;
+  cursor: pointer;
+  background: none;
+  border: 0 none;
+  font-size: 1.25rem;
+  interest-delay: 0.25s 1s;
+}
+
+.popover {
+  --translate-x: 0;
+  --translate-y: -8px;
+  background-color: var(--popover-bg-color);
+  border: 1px solid var(--popover-border-color);
+  border-radius: 8px;
+  box-shadow: 2px 2px 1px 1px alpha(from var(--popover-border-color) / 25%);
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  margin: 0;
+  opacity: 1;
+  transform: translate(0);
+  transition: opacity 0.25s ease, transform 0.25s ease,
+    display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+  align-self: anchor-center;
+  justify-self: anchor-center;
+
+  &:not(:popover-open) {
+    opacity: 0;
+    transform: translate(var(--translate-x), var(--translate-y));
+  }
+}
+
+@starting-style {
+  .popover:popover-open {
+    opacity: 0;
+    transform: translate(var(--translate-x), var(--translate-y));
+  }
+}
+
+:global(#trigger01) {
+  anchor-name: --trigger-1;
+}
+
+:global(#popover01) {
+  position-anchor: --trigger-1;
+  top: calc(anchor(bottom) + var(--popover-offset));
+  left: anchor(left);
+}
+
+:global(#trigger02) {
+  anchor-name: --trigger-2;
+}
+
+:global(#popover02) {
+  position-anchor: --trigger-2;
+  left: calc(anchor(right) + var(--popover-offset));
+  --translate-x: -8px;
+  --translate-y: 0;
+}
+
+:global(#trigger03) {
+  anchor-name: --trigger-3;
+}
+
+:global(#popover03) {
+  position-anchor: --trigger-3;
+  bottom: calc(anchor(top) + var(--popover-offset));
+  --translate-y: 8px;
+}
+
+:global(#popover04),
+:global(#popover05) {
+  position-area: block-end span-all;
+}
+
+/*** Cards ***/
+
+.cardsWrapper {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  margin-block-end: 1rem;
+  border: 1px dashed var(--cards-wrapper-border-color);
+  border-radius: 4px;
+  overflow-x: hidden;
+
+  @supports(resize: horizontal) {
+    resize: horizontal;
+  }
+
+  &:has(.resizer:checked) {
+    /* outline: 1mm dashed salmon; */
+    max-width: 360px;
+  }
+
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background-color: var(--card-bg-color);
+  border: 1px solid var(--card-border-color);
+  border-radius: 8px;
+  overflow: clip;
+}
+
+.cardImage {
+  background: var(--image-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  color: var(--card-bg-color);
+
+  span {
+    font-weight: 700;
+    font-size: 1.2rem;
+    opacity: 0.6;
+  }
+}
+
+.cardContent {
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  margin-trim: block;
+}
+
+
+.horizontal {
+  display: none;
+}
+.vertical {
+  display: inline;
+}
+.hidden {
+  display: none;
+}
+
+@container (min-width: 420px) {
+  .horizontal {
+    display: inline;
+  }
+  .vertical {
+    display: none;
+  }
+
+  .card {
+    grid-template-columns: 180px 1fr;
+    grid-template-rows: none;
+  }
+
+  .cardImage {
+    min-height: unset;
+  }
+}
+
+/* little footnote hacking with symbols() and counter() */
+:global(article) {
+  counter-reset: fn;
+}
+
+:global([data-footnote-ref]){
+  visibility: hidden;
+  text-decoration: none;
+  font-weight: 600;
+
+  &::after {
+    visibility: visible;
+    counter-increment: fn;
+    content: counter(fn, symbols(symbolic "🍾" "🎉" "🥂" "🎊" "🥳" "🎇" "🍻" "🍸" "🍀"));
+  }
+}
+
+:global(.footnotes) {
+  ol {
+    list-style: symbols(symbolic "🍾" "🎉" "🥂" "🎊" "🥳" "🎇" "🍻" "🍸" "🍀"); 
+  }
+}

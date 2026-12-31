@@ -74,6 +74,8 @@ containerization:
     afhankelijkheden worden geïsoleerd in gestandaardiseerde eenheden
     (containers).
   label: Containerization
+css:
+  label: CSS
 data-bij-de-bron:
   description: Het principe Data bij de Bron
   label: Data bij de Bron
